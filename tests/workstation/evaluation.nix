@@ -236,6 +236,7 @@ assert pkgs.lib.all (path: builtins.elem path homeDirectories) [
   ".codex"
   ".ssh"
   ".config/mozilla/firefox"
+  ".config/zen"
   ".local/state/fuzzel"
 ];
 assert

@@ -115,6 +115,7 @@ and [Unreal directory structure](https://dev.epicgames.com/documentation/unreal-
 | obs-studio | M | Profiles, scene collections (including portal restore tokens), global/user settings and plugin configuration retained; logs, the unclean-shutdown `.sentinel` (persisting it would prompt safe mode after every reboot), `updates` and `profiler_data` use reset-root storage (reboot-proven). Portal restore tokens do not survive a reboot, so the first capture asks once |
 | kdenliverc | P | Preferences retained through a file symlink to the persistent backing file; Kdenlive's own KConfig writes preserved the link before and after a normal reboot |
 | mozilla/firefox | M | profiles.ini, profile groups, passwords, cookies, bookmarks/history, extensions, sessions and site storage retained; cache/crash/telemetry exceptions below |
+| zen | P | Browser profile state retained under `.config/zen`; in-profile cache classification awaits representative usage. Ordinary XDG cache remains ephemeral. |
 | unityhub | M | Account/storage, install-state database, project registry, preferences, Templates and resumable editor installation payloads retained; cache exceptions below |
 | unity3d/Unity/config, unity3d/Unity/licenses | P | Licensing configuration/identity; sibling Licensing.Client logs discarded |
 | unity3d/Preferences | P | User explicitly requests preserving editor layouts, search filters and overlay settings; protected backing identified during the final raw-persist audit |
