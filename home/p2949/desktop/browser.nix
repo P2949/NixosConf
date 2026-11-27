@@ -13,6 +13,22 @@
       DisableAppUpdate = true;
       DisableFirefoxStudies = true;
       DisableTelemetry = true;
+      # The upstream launcher resolves the binary in the unwrapped package,
+      # so wrapper-only extraPrefs are not read. Policies reach that binary.
+      Preferences =
+        builtins.mapAttrs
+          (_: value: {
+            Value = value;
+            Status = "user";
+          })
+          {
+            "browser.contentblocking.category" = "strict";
+            "privacy.globalprivacycontrol.enabled" = true;
+            "dom.security.https_only_mode" = true;
+            "browser.startup.page" = 3;
+            "browser.tabs.unloadOnLowMemory" = true;
+            "dom.webgpu.enabled" = true;
+          };
       ExtensionSettings =
         builtins.mapAttrs
           (_: slug: {

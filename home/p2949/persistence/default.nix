@@ -87,7 +87,6 @@
         directory = ".config/gh";
         mode = "0700";
       }
-      ".config/mozilla/firefox"
       {
         directory = ".config/zen";
         mode = "0700";

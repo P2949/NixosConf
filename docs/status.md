@@ -71,6 +71,18 @@ separate proposal. The productive system, ordinary services, timers and retained
 application state were recovered after the physical campaigns. Ordinary desktop
 changes remain independent of the frozen control and its admission gates.
 
+## Browser
+
+Zen Twilight is configured as the desktop browser, with its profile retained
+under `.config/zen/profile`. Update its pinned input separately with
+`nix flake update zen-browser`, then validate and activate the resulting change.
+The private Firefox backup is retained for recovery; browser data is mutable
+and is not restored by switching system generations.
+Firefox Sync account authentication was not transferred; existing site cookies
+and container identities were migrated, but external sessions may require
+authentication. DRM playback, screen-sharing consent and actual hardware video
+decoding have not been established by the browser smoke test.
+
 ## Development applications
 
 Prism Launcher is accepted through

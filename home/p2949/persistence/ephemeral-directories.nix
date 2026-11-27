@@ -1,8 +1,5 @@
 # Relative application paths whose contents are root-local even though the
 # surrounding profile is persistent. Keep this metadata-only list audited.
-let
-  firefoxProfile = import ./firefox-profile.nix;
-in
 [
   {
     parent = ".config/obs-studio";
@@ -81,19 +78,16 @@ in
     ];
   }
   {
-    parent = ".config/mozilla/firefox";
+    parent = ".config/zen";
     children = [
-      "Crash Reports"
-      "Pending Pings"
-      "firefox-mpris"
-      "${firefoxProfile}/cache2"
-      "${firefoxProfile}/startupCache"
-      "${firefoxProfile}/shader-cache"
-      "${firefoxProfile}/thumbnails"
-      "${firefoxProfile}/minidumps"
-      "${firefoxProfile}/crashes"
-      "${firefoxProfile}/datareporting"
-      "${firefoxProfile}/saved-telemetry-pings"
+      "profile/cache2"
+      "profile/startupCache"
+      "profile/shader-cache"
+      "profile/thumbnails"
+      "profile/minidumps"
+      "profile/crashes"
+      "profile/datareporting"
+      "profile/saved-telemetry-pings"
     ];
   }
   {
