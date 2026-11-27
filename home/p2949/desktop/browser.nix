@@ -1,4 +1,4 @@
-{ inputs, ... }:
+{ config, inputs, ... }:
 
 {
   imports = [ inputs.zen-browser.homeModules.twilight ];
@@ -6,6 +6,9 @@
   programs.zen-browser = {
     enable = true;
     setAsDefaultBrowser = false;
+    # Unreal Engine also uses ~/.zen, which makes Zen choose its legacy root.
+    # Select the persistent XDG profile without changing Unreal's state.
+    env.XRE_PROFILE_PATH = "${config.xdg.configHome}/zen/profile";
     policies = {
       DisableAppUpdate = true;
       DisableFirefoxStudies = true;

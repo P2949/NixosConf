@@ -80,6 +80,8 @@ let
 in
 assert topologyValid;
 assert homeConfig.programs.obs-studio.enable;
+assert
+  homeConfig.programs.zen-browser.env.XRE_PROFILE_PATH == "/home/${username}/.config/zen/profile";
 assert homeConfig.programs.obs-studio.plugins == [ ];
 assert builtins.all (package: builtins.elem package homeConfig.home.packages) [
   pkgs.kdePackages.kdenlive
