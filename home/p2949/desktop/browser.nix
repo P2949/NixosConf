@@ -33,7 +33,7 @@
         builtins.mapAttrs
           (_: slug: {
             install_url = "https://addons.mozilla.org/firefox/downloads/latest/${slug}/latest.xpi";
-            installation_mode = "force_installed";
+            installation_mode = "normal_installed";
           })
           {
             "uBlock0@raymondhill.net" = "ublock-origin";
@@ -41,14 +41,8 @@
             "firefox-extension@steamdb.info" = "steam-database";
             "@testpilot-containers" = "multi-account-containers";
             "sponsorBlocker@ajay.app" = "sponsorblock";
+            "{c2c003ee-bd69-42a2-b0e9-6f34222cb046}" = "auto-tab-discard";
           };
     };
-    extraPrefs = ''
-      defaultPref("browser.contentblocking.category", "strict");
-      defaultPref("privacy.globalprivacycontrol.enabled", true);
-      defaultPref("dom.security.https_only_mode", true);
-      defaultPref("browser.startup.page", 3);
-      defaultPref("browser.tabs.unloadOnLowMemory", true);
-    '';
   };
 }
