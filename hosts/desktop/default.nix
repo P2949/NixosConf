@@ -30,7 +30,7 @@
   # with `nix-store --add-fixed sha256` and pinned here by the hash of the file.
   services.stutterBounded = {
     enable = true;
-    binarySha256 = "20ea13e778e9ebf37d9a4d12517328b4b632817b14a091b07b8a67f131172835";
+    binarySha256 = "df814a534ee5ba5d12520cecd91bc87a9cd2835f3b5ea6facc887b8d71323b32";
     # The separately authorized Stutter research control. liveLaunch only selects the composed
     # launch host; a campaign still needs its own consented intent, lease and safe window.
     research = {
