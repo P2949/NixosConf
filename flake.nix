@@ -50,7 +50,7 @@
     # Source-only pin of the Stutter checkout whose unit templates the production service renders;
     # the binary itself is pinned separately by hash (services.stutterBounded.binarySha256).
     stutter = {
-      url = "github:P2949/stutter/41bc55096b11075cc26ddb178b99227032145964";
+      url = "github:P2949/stutter/7e634a2430d9bfaa21cfe4a8963c6537f7027a64";
       flake = false;
     };
   };
