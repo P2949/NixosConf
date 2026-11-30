@@ -252,6 +252,7 @@ pkgs.testers.runNixOSTest {
       application_cache_paths = ${builtins.toJSON applicationCachePaths}
       application_file_paths = ${builtins.toJSON applicationFilePaths}
       if granular:
+          ephemeral_paths += ["/home/tester/.cache/mo2-lint/granular-proof"]
           ephemeral_paths += application_cache_paths
           ephemeral_paths += application_file_paths
           ephemeral_paths += ["/var/lib/NetworkManager/granular-test.lease"]
@@ -263,8 +264,12 @@ pkgs.testers.runNixOSTest {
               "/home/tester/Videos/granular-proof",
               "/home/tester/.config/obs-studio/basic/profiles/granular-proof",
               "/home/tester/.config/obs-studio/basic/scenes/granular-proof",
+              "/home/tester/.config/zen/profile/storage/granular-proof",
               "/home/tester/.local/share/kdenlive/granular-proof",
               "/home/tester/.local/share/stalefiles/kdenlive/granular-proof",
+              "/home/tester/.config/mo2-lint/granular-proof",
+              "/home/tester/.local/share/mo2-lint/granular-proof",
+              "/home/tester/.local/bin/wine2linux",
           ]
 
       def write_sentinel(path, persistent=False):

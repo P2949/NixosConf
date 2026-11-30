@@ -83,11 +83,16 @@
         mode = "0700";
       }
       ".config/git"
+      # MO2-LINT settings and instance registry.
+      ".config/mo2-lint"
       {
         directory = ".config/gh";
         mode = "0700";
       }
-      ".config/mozilla/firefox"
+      {
+        directory = ".config/zen";
+        mode = "0700";
+      }
       ".config/blender"
       ".config/btop"
       ".config/StardewValley"
@@ -107,6 +112,8 @@
       # KAutoSaveFile recovery for unsaved Kdenlive projects.
       ".local/share/stalefiles/kdenlive"
       ".local/share/Steam"
+      # MO2-LINT's installed NXM handler; .cache/mo2-lint stays ephemeral.
+      ".local/share/mo2-lint"
       # Versioned Android Studio plugins and user data.
       {
         directory = ".local/share/Google";
@@ -152,6 +159,8 @@
       ".pulse-cookie"
       # Claude Code global application and authentication state.
       ".claude.json"
+      # MO2-LINT's imperatively installed Wine/Linux path helper.
+      ".local/bin/wine2linux"
     ];
   };
 
