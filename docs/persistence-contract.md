@@ -62,6 +62,18 @@ Claude Code's meaningful user and session state (`.claude`, `.claude.json`)
 is explicitly retained; its audited runtime children reset through the generic
 application-state mechanism. `cleanupPeriodDays = 14` was Claude's mutable user
 setting at acceptance; NixOS does not own or enforce it.
+Zen Twilight keeps browser state in `.config/zen/profile`; its disposable
+children and boot-only lock cleanup are listed in the state audit. The private
+Firefox recovery backup under `Documents/.browser-migration-private` includes
+the original profile and registry; generation rollback alone cannot restore
+mutable browser data. The former Firefox backing directory is retained for
+reconciliation.
+
+MO2-LINT keeps `.config/mo2-lint`, `.local/share/mo2-lint` and the single file
+`.local/bin/wine2linux`; `.cache/mo2-lint` resets. These are imperatively
+installed: Nix retains them and declares the `nxm` association, but cannot
+recreate a missing installation.
+
 Fuzzel launch counts use persisted `.local/state/fuzzel/history`. Unity layouts,
 search filters and overlays use persisted `.config/unity3d/Preferences`.
 The user deliberately retains Steam shaders, Unreal DDC/Zen and current Unity

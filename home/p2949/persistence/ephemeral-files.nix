@@ -1,9 +1,6 @@
 # Files cannot be individual bind mounts if their owner atomically replaces
 # them. Known disposable files in persistent profiles are removed by native
 # boot-only tmpfiles rules before applications start, in normal mode only.
-let
-  firefoxProfile = import ./firefox-profile.nix;
-in
 [
   {
     parent = ".codex";
@@ -33,10 +30,10 @@ in
     ];
   }
   {
-    parent = ".config/mozilla/firefox";
+    parent = ".config/zen";
     children = [
-      "${firefoxProfile}/.parentlock"
-      "${firefoxProfile}/lock"
+      "profile/.parentlock"
+      "profile/lock"
     ];
   }
 ]

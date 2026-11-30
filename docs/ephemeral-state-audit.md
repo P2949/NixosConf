@@ -50,7 +50,7 @@ acceptance; see [current desktop status](status.md).
 | .claude.json | P | Writable global Claude Code application, authentication and configuration state |
 | .local/share/local-ai | R | Pinned, reproducible local LLM weights retained because rebuilding/redownloading the multi-GB artifact is expensive; agent configuration itself remains declarative |
 | .plastic4 | P | Unity VCS credentials/settings; currently empty |
-| .zen | E | Invocation metadata identifies the Unreal engine's `Engine/Binaries/Linux/zen`; History/States are server invocation/runtime bookkeeping, not the browser profile or retained Zen data cache |
+| .zen | E | Unreal Engine ZenServer History/States are runtime bookkeeping. Zen Browser explicitly uses its XDG profile instead; its incidental legacy browser data is backed up privately |
 | .vscode | P/R | Editor argv and extension inventory/builds; CLI installation/state retained; VS Code generated caches are separately discarded |
 | .vscode-shared | M | sharedStorage/state.vscdb and SQLite companions retained; no other observed child |
 | .dotnet | M | corefx/cryptography retained; future tools require a separate audit; generated CLI state is disposable |
@@ -107,14 +107,15 @@ and [Unreal directory structure](https://dev.epicgames.com/documentation/unreal-
 | gh | P | GitHub CLI authentication/configuration, private mode |
 | StardewValley | P | Game saves outside the Steam library |
 | dconf, Thunar, pulse | P | Desktop/file-manager/audio preferences |
-| mimeapps.list | D | Observed text/markdown association with code.desktop is now reconstructed through Home Manager |
+| mimeapps.list | D | Home Manager reconstructs the text/markdown, Zen browser and MO2-LINT `nxm` associations; installers cannot rewrite it |
+| mo2-lint | P | MO2-LINT settings, game/plugin metadata and instance registry (`state.json`; `instances` links into the Steam library) |
 | pavucontrol.ini | E | Window geometry/filter/meter UI preferences only; audio device routes remain separately persistent |
 | git | P | Global Git configuration in a writable containing directory |
 | Code | M | User/global/workspace state, unsaved Backups, cookies, identity, extensions' storage retained; cache exceptions listed below |
 | Google | P | Private stable parent for versioned AndroidStudio settings; audit other Google applications before adopting them |
 | obs-studio | M | Profiles, scene collections (including portal restore tokens), global/user settings and plugin configuration retained; logs, the unclean-shutdown `.sentinel` (persisting it would prompt safe mode after every reboot), `updates` and `profiler_data` use reset-root storage (reboot-proven). Portal restore tokens do not survive a reboot, so the first capture asks once |
 | kdenliverc | P | Preferences retained through a file symlink to the persistent backing file; Kdenlive's own KConfig writes preserved the link before and after a normal reboot |
-| mozilla/firefox | M | profiles.ini, profile groups, passwords, cookies, bookmarks/history, extensions, sessions and site storage retained; cache/crash/telemetry exceptions below |
+| zen | M | Twilight profile, authentication, databases, containers, site and extension storage, sessions and workspaces retained under `.config/zen`; in-profile cache/crash/telemetry exceptions below |
 | unityhub | M | Account/storage, install-state database, project registry, preferences, Templates and resumable editor installation payloads retained; cache exceptions below |
 | unity3d/Unity/config, unity3d/Unity/licenses | P | Licensing configuration/identity; sibling Licensing.Client logs discarded |
 | unity3d/Preferences | P | User explicitly requests preserving editor layouts, search filters and overlay settings; protected backing identified during the final raw-persist audit |
@@ -129,6 +130,9 @@ and [Unreal directory structure](https://dev.epicgames.com/documentation/unreal-
 | Paths | Class | Decision |
 | --- | --- | --- |
 | share/Steam | M | Library/manifests, client installation, configuration, userdata, saves and compatdata retained; disposable cache children below |
+| share/mo2-lint | R | MO2-LINT's installed NXM handler binary; MO2 itself and its Proton redirector live under share/Steam |
+| bin/wine2linux | R | MO2-LINT Wine-to-Linux path helper, persisted as a single file; the rest of `.local/bin` is not retained |
+| .cache/mo2-lint | E | Regenerable downloads and logs |
 | share/Google | P/R | Private stable parent for Android Studio plugins/user data and consent settings; `.cache/Google` remains ephemeral |
 | share/PrismLauncher | M | Private account/settings, instances/worlds/mods and customization remain authoritative P; assets/libraries remain retained R. Observed root cache/feed and launcher logs are disposable E with reboot-proven reset-root mounts; final post-reboot gameplay acceptance is recorded in the [accepted PR #16](https://github.com/P2949/NixosConf/pull/16). Meta, translations, metacache and other children remain retained until separately classified; no launcher-managed Java directory was observed. |
 | share/keyrings | P | Future desktop credential stores, private mode; absent initially |
@@ -160,20 +164,14 @@ parents remain writable and apps can still atomically replace settings/SQLite
 files. Recovery boots retain the same root-local cache tree. Hidden migration
 copies below those mountpoints must be pruned after physical acceptance.
 
-- Firefox: normal XDG `.cache/mozilla/firefox` already disappears. In-profile
-  cache2, startupCache, shader-cache, thumbnails, crashes, minidumps and telemetry
-  directories also disappear, as do root Crash Reports/Pending Pings/mpris data.
-  [`firefox-profile.nix`](../home/p2949/persistence/firefox-profile.nix) owns the
-  accepted profile name, shared by directory and file exclusions. Its value was
-  checked against the real `profiles.ini` default using metadata only; the
-  centralization changes no classified paths. New profiles require an audit and
-  an update to that declaration. The granular Impermanence VM imports these
-  actual declarations and exercises disposable and retained state across boots.
-  Keep `storage`, sessionstore-backups, cookies,
-  places, keys/certificates and extension data: these hold actual website/user
-  state, even when a website uses the word cache. Mozilla distinguishes profile
-  root and local cache paths in its [profile service documentation](https://firefox-source-docs.mozilla.org/toolkit/profile/index.html)
-  and documents [HTTP cache2](https://firefox-source-docs.mozilla.org/networking/cache2/doc.html).
+- Zen Twilight: the profile is explicitly selected at `.config/zen/profile`
+  because Unreal Engine also uses `.zen`, which otherwise triggers Zen's legacy
+  profile location. HTTP cache2, startup and shader caches, thumbnails, crash
+  dumps and telemetry data are reset-root children; stale profile locks are
+  removed on normal boot. XDG `.cache/zen` is already ephemeral. Keep `storage`,
+  session backups, cookies, places, keys, extension data and workspace files.
+  A private Firefox recovery copy remains under `Documents`; the original
+  backing directory is retained for reconciliation.
 - VS Code: Cache, CachedData/configurations/profiles/VSIX downloads, Code Cache,
   Crashpad, Dawn/GPU caches, logs, blob buffers, Service Worker caches and shared
   dictionary cache disappear. User/workspace/globalStorage, extensions, backups,

@@ -2,6 +2,7 @@
 
 {
   imports = [
+    ./browser.nix
     ./appearance.nix
     ./hyprland.nix
     ./waybar.nix

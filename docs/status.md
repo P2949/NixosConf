@@ -71,6 +71,45 @@ separate proposal. The productive system, ordinary services, timers and retained
 application state were recovered after the physical campaigns. Ordinary desktop
 changes remain independent of the frozen control and its admission gates.
 
+## Browser
+
+Zen Twilight is configured as the desktop browser, with its profile retained
+under `.config/zen/profile`. Update its pinned input separately with
+`nix flake update zen-browser`, then validate and activate the resulting change.
+The private Firefox backup is retained for recovery; browser data is mutable
+and is not restored by switching system generations.
+Firefox Sync account authentication was not transferred; existing site cookies
+and container identities were migrated, but external sessions may require
+authentication.
+
+Workspaces are mutable browser state. The profile uses native window sync
+restricted to pinned tabs (`zen.window-sync.enabled = true` and
+`zen.window-sync.sync-only-pinned-tabs = true`), so every window shares one
+workspace list while normal tabs stay per window. Enterprise policy cannot set
+`zen.*` preferences, so Nix does not manage these two; set them again for a new
+profile. With window sync disabled, windows keep separate workspace lists and
+closing one can discard the only copy. Whether that or an unrelated browser
+fault caused the earlier loss of workspaces was not established.
+
+Declared extensions use `normal_installed`: they can be disabled in the browser,
+and a removed one may be reinstalled by policy. The default search engine is the
+same application default Firefox used. The profile also has strict DNS-over-HTTPS
+(Cloudflare, no system-resolver fallback), which the backed-up Firefox
+preferences did not set; it is left as a mutable browser setting.
+
+H.264 VA-API hardware decoding and the browser side of portal screen sharing were
+verified with disposable profiles, the latter against an isolated portal backend.
+The Hyprland picker was not exercised from Zen. No camera or microphone was
+available, and DRM playback is untested.
+
+## Game modding
+
+Mod Organizer 2 is installed imperatively with MO2-LINT under the Steam library.
+Its settings, instance registry, NXM handler and `wine2linux` helper persist, and
+Home Manager declares the `nxm` association. Keep new instances inside persisted
+storage: the installer's default `~/Games` root is not retained. See the
+[application state audit](ephemeral-state-audit.md).
+
 ## Development applications
 
 Prism Launcher is accepted through
