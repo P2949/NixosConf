@@ -16,6 +16,7 @@
         "x-scheme-handler/https" = [ "zen-twilight.desktop" ];
         "text/html" = [ "zen-twilight.desktop" ];
         "application/xhtml+xml" = [ "zen-twilight.desktop" ];
+        "x-scheme-handler/nxm" = [ "mo2lint_nxm-handler.desktop" ];
       };
     };
 

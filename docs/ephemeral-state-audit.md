@@ -107,7 +107,8 @@ and [Unreal directory structure](https://dev.epicgames.com/documentation/unreal-
 | gh | P | GitHub CLI authentication/configuration, private mode |
 | StardewValley | P | Game saves outside the Steam library |
 | dconf, Thunar, pulse | P | Desktop/file-manager/audio preferences |
-| mimeapps.list | D | Observed text/markdown association with code.desktop is now reconstructed through Home Manager |
+| mimeapps.list | D | Home Manager reconstructs the text/markdown, Zen browser and MO2-LINT `nxm` associations; installers cannot rewrite it |
+| mo2-lint | P | MO2-LINT settings, game/plugin metadata and instance registry (`state.json`; `instances` links into the Steam library) |
 | pavucontrol.ini | E | Window geometry/filter/meter UI preferences only; audio device routes remain separately persistent |
 | git | P | Global Git configuration in a writable containing directory |
 | Code | M | User/global/workspace state, unsaved Backups, cookies, identity, extensions' storage retained; cache exceptions listed below |
@@ -129,6 +130,9 @@ and [Unreal directory structure](https://dev.epicgames.com/documentation/unreal-
 | Paths | Class | Decision |
 | --- | --- | --- |
 | share/Steam | M | Library/manifests, client installation, configuration, userdata, saves and compatdata retained; disposable cache children below |
+| share/mo2-lint | R | MO2-LINT's installed NXM handler binary; MO2 itself and its Proton redirector live under share/Steam |
+| bin/wine2linux | R | MO2-LINT Wine-to-Linux path helper, persisted as a single file; the rest of `.local/bin` is not retained |
+| .cache/mo2-lint | E | Regenerable downloads and logs |
 | share/Google | P/R | Private stable parent for Android Studio plugins/user data and consent settings; `.cache/Google` remains ephemeral |
 | share/PrismLauncher | M | Private account/settings, instances/worlds/mods and customization remain authoritative P; assets/libraries remain retained R. Observed root cache/feed and launcher logs are disposable E with reboot-proven reset-root mounts; final post-reboot gameplay acceptance is recorded in the [accepted PR #16](https://github.com/P2949/NixosConf/pull/16). Meta, translations, metacache and other children remain retained until separately classified; no launcher-managed Java directory was observed. |
 | share/keyrings | P | Future desktop credential stores, private mode; absent initially |
