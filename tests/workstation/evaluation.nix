@@ -268,6 +268,15 @@ assert pkgs.lib.all (path: builtins.elem path homeDirectories) [
   ".config/zen"
   ".local/state/fuzzel"
 ];
+assert builtins.any (
+  entry: entry.directory == ".config/zen" && entry.mode == "0700"
+) homePolicy.directories;
+# Unreal's ZenServer owns ~/.zen; neither it nor the retired Firefox profile is browser state.
+assert pkgs.lib.all (path: !(builtins.elem path homeDirectories)) [
+  ".zen"
+  ".mozilla"
+  ".config/mozilla"
+];
 assert
   config.home-manager.users.${username}.programs.fuzzel.settings.main.cache
   == "${config.home-manager.users.${username}.xdg.stateHome}/fuzzel/history";
