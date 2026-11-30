@@ -69,6 +69,11 @@ the original profile and registry; generation rollback alone cannot restore
 mutable browser data. The former Firefox backing directory is retained for
 reconciliation.
 
+MO2-LINT keeps `.config/mo2-lint`, `.local/share/mo2-lint` and the single file
+`.local/bin/wine2linux`; `.cache/mo2-lint` resets. These are imperatively
+installed: Nix retains them and declares the `nxm` association, but cannot
+recreate a missing installation.
+
 Fuzzel launch counts use persisted `.local/state/fuzzel/history`. Unity layouts,
 search filters and overlays use persisted `.config/unity3d/Preferences`.
 The user deliberately retains Steam shaders, Unreal DDC/Zen and current Unity

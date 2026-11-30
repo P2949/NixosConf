@@ -116,6 +116,16 @@ assert builtins.any (
 ) homePolicy.files;
 assert builtins.elem "Development" homeDirectories;
 assert builtins.elem ".local/share/Steam" homeDirectories;
+assert builtins.all (path: builtins.elem path homeDirectories) [
+  ".config/mo2-lint"
+  ".local/share/mo2-lint"
+];
+assert builtins.any (entry: entry.file == ".local/bin/wine2linux") homePolicy.files;
+assert !(builtins.elem ".cache/mo2-lint" homeDirectories);
+assert
+  config.home-manager.users.${username}.xdg.mimeApps.defaultApplications."x-scheme-handler/nxm" == [
+    "mo2lint_nxm-handler.desktop"
+  ];
 assert config.hardware.graphics.package.version == "26.2.6";
 assert config.hardware.graphics.package32.version == "26.2.6";
 assert config.hardware.graphics.enable32Bit;
@@ -257,6 +267,15 @@ assert pkgs.lib.all (path: builtins.elem path homeDirectories) [
   ".ssh"
   ".config/zen"
   ".local/state/fuzzel"
+];
+assert builtins.any (
+  entry: entry.directory == ".config/zen" && entry.mode == "0700"
+) homePolicy.directories;
+# Unreal's ZenServer owns ~/.zen; neither it nor the retired Firefox profile is browser state.
+assert pkgs.lib.all (path: !(builtins.elem path homeDirectories)) [
+  ".zen"
+  ".mozilla"
+  ".config/mozilla"
 ];
 assert
   config.home-manager.users.${username}.programs.fuzzel.settings.main.cache

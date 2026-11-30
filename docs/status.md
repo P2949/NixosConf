@@ -102,6 +102,14 @@ verified with disposable profiles, the latter against an isolated portal backend
 The Hyprland picker was not exercised from Zen. No camera or microphone was
 available, and DRM playback is untested.
 
+## Game modding
+
+Mod Organizer 2 is installed imperatively with MO2-LINT under the Steam library.
+Its settings, instance registry, NXM handler and `wine2linux` helper persist, and
+Home Manager declares the `nxm` association. Keep new instances inside persisted
+storage: the installer's default `~/Games` root is not retained. See the
+[application state audit](ephemeral-state-audit.md).
+
 ## Development applications
 
 Prism Launcher is accepted through
