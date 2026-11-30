@@ -218,17 +218,17 @@
     "stutter": {
       "flake": false,
       "locked": {
-        "lastModified": 1795997549,
-        "narHash": "sha256-+kSaeTWWOEe07g7LdPchrzh9FToq42s6mjK1QwwB2+0=",
+        "lastModified": 1796044563,
+        "narHash": "sha256-kyq5USAR+vPfYiE01oYM9H127EbkTW3X5c1EMcVfmTk=",
         "owner": "P2949",
         "repo": "stutter",
-        "rev": "781dbd03974d7e1e32ad973058b56cc6469aa283",
+        "rev": "e1d9dc92d8cb4b15b8f45767b4f73215d6eb0fd9",
         "type": "github"
       },
       "original": {
         "owner": "P2949",
         "repo": "stutter",
-        "rev": "781dbd03974d7e1e32ad973058b56cc6469aa283",
+        "rev": "e1d9dc92d8cb4b15b8f45767b4f73215d6eb0fd9",
         "type": "github"
       }
     },
