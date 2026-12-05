@@ -29,7 +29,7 @@
   # with `nix-store --add-fixed sha256` and pinned here by the hash of the file.
   services.stutterBounded = {
     enable = true;
-    binarySha256 = "2b4f6d72960866effa0370f2898fa13a5508b6f7d103b88cc130617faf576b41";
+    binarySha256 = "a09cfe257d24eff695fab948f3880ebcbbb127b1b624c2ae9d27bac30d9f0a77";
     # The separately authorized Stutter research control. liveLaunch selects the composed launch
     # host and childFunnel the child-study funnel; a campaign still needs its own consented intent,
     # lease and safe window.
