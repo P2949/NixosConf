@@ -158,8 +158,6 @@ General maintainability cleanup is complete under the
 remain explicit developer tools. The
 [interrupted-recovery debug driver](development-validation.md#interactive-interrupted-recovery-debugging)
 provides a deliberate Btrfs checkpoint and local VSock SSH inspection. The
-[disposable Minecraft staging environment](minecraft-server.md#disposable-staging-before-upgrades)
-provides isolated version/mod and world-copy validation.
 The [distributed-build VM proof](development-validation.md#distributed-build-routing-proof)
 checks remote execution, output transfer and builder feature rejection while
 retaining physical-only benchmark admission.
@@ -185,55 +183,9 @@ configuration; raw reports and closure receipts remain private.
 VM results do not replace physical acceptance.
 
 
-Local Sabi-Noema coding agent (`codex-sabi`) is usable in **temporary degraded mode**
-on the RX 9070 XT through llama.cpp ROCm: 49,152-token context, 40,000-token compaction
-and ubatch 256. Unattended full command access remains enabled, subject to normal Unix
-privileges and behavioral restrictions. The backend starts through a loopback socket
-on demand and fully unloads with its proxy after 300 s idle; an existing Codex process
-wakes it automatically. The GPU stays on Daily. The approximately 10% prompt-speed
-loss is intentionally accepted pending a relevant backend/driver fix. Higher context
-and larger micro-batches remain outside acceptance on the current stack. See the
-[operating guide](local-agentic-coding.md).
-
 Claude Code (VS Code extension) is accepted under granular Impermanence.
 `.claude` and `.claude.json` persist privately; login, settings, resumable
 transcripts and checkpoints survive normal reboots. `cleanupPeriodDays = 14`
 was the mutable user setting at acceptance; NixOS does not own or enforce it. Its debug, session-env,
 sessions, shell-snapshots and usage-data children reset each boot, proven by
 two physical reboots. See the [state audit](ephemeral-state-audit.md).
-
-## Minecraft server
-
-Minecraft production is deployed on the desktop with automatic startup,
-`Restart=always`, a six-hour UTC backup timer and transactional local Btrfs
-recovery. Normal policy pins Minecraft 26.3, Fabric 0.19.5, OpenJDK 25, C2ME
-executor four and G1. Distant Horizons and the Minecraft maintenance
-specialisations are removed. Chunky 1.5.3 and locally extended Chunky Offline
-1.1.0 are permanent production features: players online pauses all generation;
-empty server applies pending centers and resumes saved tasks. All online players
-are sampled every 200 online ticks, with a 75% square deadzone. The farthest candidate is
-retained with its owner UUID across disconnects; near-center players cannot erase
-it. The owner returning inside clears it. Radii are Overworld 10,000,
-Nether 1,250 and End 5,000; Nether/End become enabled lazily on first visits.
-Centers and visit state survive restarts. Empty-server tick pausing remains
-disabled (`pause-when-empty-seconds=-1`). Six-hour backups remain enabled.
-Spark background profiling is disabled.
-See [Minecraft operations](minecraft-server.md).
-
-The accepted stack, backup/recovery and maintenance behavior are recorded in
-[PR #23](https://github.com/P2949/NixosConf/pull/23),
-[PR #24](https://github.com/P2949/NixosConf/pull/24) and
-[PR #26](https://github.com/P2949/NixosConf/pull/26). One unexpected-terrain C2ME
-observation did not reproduce; causality remains unresolved.
-
-Two simultaneous disposable protocol clients passed login/play, position
-acknowledgement, saving while both were connected, clean disconnect and restored
-player-data checks. A separate network namespace reached production TCP 25565
-over non-loopback veth while management TCP 25585 remained inaccessible. The
-unchanged natural 2026-10-25 00:00 UTC backup event completed with a new verified
-read-only snapshot and clean health. Stopping the empty server and timer across
-the real 06:00 UTC event, then restoring management readiness before the timer,
-produced exactly one verified catch-up, clean recovery state and the normal
-future schedule. Physical router/laptop behavior and maximum-player capacity are outside
-this acceptance gate. Local Btrfs recovery covers
-rollback on this device; total device loss is outside the declared backup scope.

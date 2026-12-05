@@ -1,8 +1,7 @@
-{ pkgs, ... }:
+{ pkgs, pkgsUnstable, ... }:
 
 {
   imports = [
-    ./agentic-coding
     ./android.nix
     ./blender.nix
     ./unreal.nix
@@ -18,5 +17,6 @@
     pkgs.clang-tools
     pkgs.nixfmt
     pkgs.vscode
+    pkgsUnstable.codex
   ];
 }

@@ -11,7 +11,6 @@
     ./stutter-validation.nix
     ./stutter-tools.nix
     ./stutter-service.nix
-    ./minecraft
     ./gpu-policy.nix
 
     ../../profiles/workstation.nix

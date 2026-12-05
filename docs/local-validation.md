@@ -42,7 +42,7 @@ Supported modes:
 - `affected [--base REF] [--head REF]` runs fast checks, sequential path-selected
   integration builds and the desktop build when selected. The default base is
   the merge base with local `main`; head must be the checked-out commit.
-- `full` runs fast checks, all storage, optimization, workstation and Minecraft
+- `full` runs fast checks, all storage, optimization and workstation
   integration targets, and the desktop build.
 - `all` runs full plus the six automated developer/system-model tests; interactive
   and debugging artifacts remain explicit developer tools. The stock-contamination
