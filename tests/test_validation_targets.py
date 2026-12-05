@@ -34,14 +34,10 @@ class SelectionTests(unittest.TestCase):
             self.assertTrue(ci.STORAGE <= set(result["targets"]))
             self.assertTrue(result["desktop"])
 
-    def test_home_and_minecraft(self):
+    def test_home_selects_workstation_smoke(self):
         self.assertIn(
             "workstation-smoke",
             ci.select(["home/p2949/default.nix"], "affected")["targets"],
-        )
-        self.assertIn(
-            "minecraft-staging",
-            ci.select(["packages/minecraft-tools/main.py"], "affected")["targets"],
         )
 
     def test_home_persistence_selects_full_storage_validation(self):
@@ -64,14 +60,9 @@ class SelectionTests(unittest.TestCase):
         result = ci.select(["home/p2949/default.nix"], "affected")
         self.assertEqual(result["targets"], ["workstation-smoke"])
         self.assertTrue(result["desktop"])
-        result = ci.select(["packages/minecraft-tools/main.py"], "affected")
-        self.assertEqual(result["targets"], ["minecraft-staging"])
-        self.assertTrue(result["desktop"])
 
     def test_full_and_plumbing(self):
-        expected = (
-            ci.STORAGE | ci.OPTIMIZATION | {"workstation-smoke", "minecraft-staging"}
-        )
+        expected = ci.STORAGE | ci.OPTIMIZATION | {"workstation-smoke"}
         self.assertEqual(set(ci.select([], "full")["targets"]), expected)
         self.assertTrue(ci.select([], "full")["desktop"])
         for path in [

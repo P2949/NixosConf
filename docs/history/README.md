@@ -30,13 +30,6 @@ git show 36e3d777d5c88c35ad94a7d3fb6a181b587bc393:docs/prism-launcher-plan.md
 
 Permanent application classification is in the [state audit](../ephemeral-state-audit.md).
 
-Minecraft local backup/recovery and accepted performance stack completed through
-[PR #23](https://github.com/P2949/NixosConf/pull/23) and
-[PR #24](https://github.com/P2949/NixosConf/pull/24). The immutable
-`minecraft-server-qualified-2026-10-12` tag preserves the qualified source;
-[PR #26](https://github.com/P2949/NixosConf/pull/26) records maintenance-mode
-hardening. Current procedures remain in the [Minecraft runbook](../minecraft-server.md).
-
 Android Studio integration completed through
 [PR #28](https://github.com/P2949/NixosConf/pull/28). Exact reboot, SDK/AVD,
 build/emulator and debugger acceptance belongs to its PR metadata. Current
@@ -46,11 +39,6 @@ and [state audit](../ephemeral-state-audit.md).
 GPU Daily/Gaming workload policy was accepted through
 [PR #59](https://github.com/P2949/NixosConf/pull/59); current policy lives in
 [GPU management](../gpu-management.md).
-
-The Chunky task-retirement correction completed through
-[PR #56](https://github.com/P2949/NixosConf/pull/56), merge
-`278578feabbb7b882b80cedfd97f9f9f879bb47a`; current behavior lives in
-[Minecraft operations](../minecraft-server.md).
 
 ## Frozen optimization sources
 

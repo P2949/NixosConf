@@ -75,22 +75,11 @@ def select(paths, mode):
         if broad or path.startswith(("optimization/", "tests/build/")):
             targets.update(OPTIMIZATION)
         if broad or path.startswith(
-            (
-                "hosts/desktop/minecraft/",
-                "packages/minecraft-tools/",
-                "tests/packages/minecraft-tools/",
-                "tests/workstation/minecraft",
-            )
-        ):
-            targets.add("minecraft-staging")
-        if broad or path.startswith(
             ("hosts/", "home/", "modules/", "profiles/", "packages/", "images/")
         ):
             desktop = True
     if mode == "full":
-        targets.update(
-            STORAGE | OPTIMIZATION | {"workstation-smoke", "minecraft-staging"}
-        )
+        targets.update(STORAGE | OPTIMIZATION | {"workstation-smoke"})
     return {
         "targets": sorted(targets),
         "integration": bool(targets),
