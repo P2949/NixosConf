@@ -22,22 +22,10 @@
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
 
-    nix-minecraft = {
-      url = "github:Infinidoge/nix-minecraft";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
     impermanence = {
       url = "github:nix-community/impermanence";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
-    };
-
-    # Source-only pin: the locked nixpkgs llama.cpp predates Qwen3.8 and
-    # Responses API support. Built through upstream's package expression.
-    llama-cpp-src = {
-      url = "github:ggml-org/llama.cpp/a37cc46104eb50900d5ab4a9ba02a0abdac039db";
-      flake = false;
     };
 
     # Pinned Commander Core fw2 support from upstream PR #886.

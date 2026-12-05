@@ -368,7 +368,7 @@ negative checks, Python/shell tests, stock safeguards and cheap optimization
 checks. `integration-evaluation` evaluates explicit integration packages without
 building their VM/compiler dependency contexts.
 
-`affected` retains path-aware storage/recovery, workstation, Minecraft and
+`affected` retains path-aware storage/recovery, workstation and
 optimization selection. `full` builds the complete integration set and desktop;
 `all` adds the automated developer/system-model tests documented above.
 Integration builds run sequentially with one job and two cores; fast checks use
