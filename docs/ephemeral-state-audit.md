@@ -48,7 +48,6 @@ acceptance; see [current desktop status](status.md).
 | .codex | M | Authentication, config, goals, queue, threads, memories, sessions, attachments, plugins, skills retained; cache/temp/IPC/locks/shell snapshots and model-cache/diagnostic log DB reset |
 | .claude | M | Claude Code credentials, settings, recent transcripts, session tool results, checkpoints/file history, plans/tasks, memories, plugins and other session/application state retained privately; debug, session-env, sessions, shell-snapshots and usage-data reset. `cleanupPeriodDays = 14` was the mutable user setting at acceptance; NixOS does not own or enforce it |
 | .claude.json | P | Writable global Claude Code application, authentication and configuration state |
-| .local/share/local-ai | R | Pinned, reproducible local LLM weights retained because rebuilding/redownloading the multi-GB artifact is expensive; agent configuration itself remains declarative |
 | .plastic4 | P | Unity VCS credentials/settings; currently empty |
 | .zen | E | Unreal Engine ZenServer History/States are runtime bookkeeping. Zen Browser explicitly uses its XDG profile instead; its incidental legacy browser data is backed up privately |
 | .vscode | P/R | Editor argv and extension inventory/builds; CLI installation/state retained; VS Code generated caches are separately discarded |

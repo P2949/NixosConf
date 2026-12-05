@@ -419,7 +419,7 @@ class ValidationTests(unittest.TestCase):
 
     def feature_with_change(self):
         self.cmd("git", "checkout", "-b", "feature")
-        path = self.root / "packages/minecraft-tools/main.py"
+        path = self.root / "home/p2949/change.py"
         path.parent.mkdir(parents=True)
         path.write_text("print('change')\n")
         self.cmd("git", "add", ".")

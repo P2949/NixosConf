@@ -20,7 +20,6 @@ previously discarded data.
 | `/persist` (`@persist`) | Persistent | Explicit backing, secrets and justified recovery evidence |
 | `/var/lib/nixos-optimization` (`@optimization`) | Separate persistent mount | Existing artifacts; experiments inactive |
 | `/.snapshots` (`@snapshots`) | Persistent snapshot store | Deliberate retention; not an independent backup |
-| `/srv/minecraft` (`@minecraft`) | Separate persistent mount | Mutable Minecraft server state; isolated for snapshots and backup policy |
 | `/boot` | Persistent ESP | Verified normal/recovery boot artifacts |
 | `/etc/nixos` | Persisted containing directory | Repository and running ledger |
 | `/etc/NetworkManager/system-connections` | Persisted containing directory | Connection profiles and secrets |
