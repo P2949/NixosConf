@@ -196,7 +196,7 @@ class ValidationTests(unittest.TestCase):
     def test_exhaustive_and_head_binding(self):
         self.validate("all")
         data = json.loads(self.receipt("all").read_text())
-        self.assertEqual(len(data["stages"]), 21)
+        self.assertEqual(len(data["stages"]), 20)
         (self.root / "README.md").write_text("docs")
         self.cmd("git", "add", ".")
         self.cmd("git", "commit", "-m", "docs")
@@ -246,7 +246,7 @@ class ValidationTests(unittest.TestCase):
             .read_text()
             .splitlines()
         ]
-        self.assertEqual(len(stages), 15)
+        self.assertEqual(len(stages), 14)
         self.assertTrue(
             all(
                 stage["revision"] == self.sha and stage["source"] == "{}"
