@@ -48,6 +48,7 @@ let
             ruff format --no-cache --check scripts/repository tests/architecture
             ruff check --no-cache scripts/repository tests/architecture
             python tests/architecture/test_rules.py
+            python tests/architecture/test_domains.py
             touch "$out"
           '';
     };

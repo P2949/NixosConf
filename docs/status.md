@@ -123,7 +123,7 @@ Android Studio is accepted through
 settings, ADB/debug signing keys, projects and selected Gradle state persist;
 audited IDE/Android caches remain disposable. Third-party IDE plugins and
 physical USB-device workflows remain unexercised. See the
-[Android workflow](development-validation.md#android-studio) and
+[Android workflow](development/android.md#android-studio) and
 [state audit](ephemeral-state-audit.md).
 
 OBS Studio and Kdenlive are installed natively (OBS with no plugins; Kdenlive,
@@ -154,30 +154,30 @@ encoder does not pad it.
 
 General maintainability cleanup is complete under the
 [repository policy](repository-policy.md). Generated custom-module docs and the
-[interactive desktop bootloader VM](development-validation.md#interactive-desktop-vm)
+[interactive desktop bootloader VM](development/vm-tools.md#interactive-desktop-vm)
 remain explicit developer tools. The
-[interrupted-recovery debug driver](development-validation.md#interactive-interrupted-recovery-debugging)
+[interrupted-recovery debug driver](development/vm-tools.md#interactive-interrupted-recovery-debugging)
 provides a deliberate Btrfs checkpoint and local VSock SSH inspection. The
-The [distributed-build VM proof](development-validation.md#distributed-build-routing-proof)
+The [distributed-build VM proof](development/vm-tools.md#distributed-build-routing-proof)
 checks remote execution, output transfer and builder feature rejection while
 retaining physical-only benchmark admission.
-The separate [verity appliance](development-validation.md#standalone-verity-appliance)
+The separate [verity appliance](development/vm-tools.md#standalone-verity-appliance)
 boots a UKI with a read-only EROFS store and volatile root. Its QEMU test proves
 normal readiness and explicit dm-verity failure after corrupting a private image
 copy. It remains independent of desktop deployment and benchmark control.
-The [immutable `/etc` VM](development-validation.md#immutable-etc-userborn-and-perlless-vm)
+The [immutable `/etc` VM](development/system-models.md#immutable-etc-userborn-and-perlless-vm)
 proves read-only configuration replacement, Userborn account updates and
 perlless service operation across a switch and switch back. It remains a
 disposable experiment; no physical desktop adoption is implied.
-The [AArch64 binfmt VM](development-validation.md#aarch64-package-execution-through-binfmt)
+The [AArch64 binfmt VM](development/system-models.md#aarch64-package-execution-through-binfmt)
 checks a cross-built package's ELF identity and transparent execution, rejection
 without its guest kernel registration, and recovery after restoring the rule.
 This is functional packaging validation only.
-The separate [kexec diagnostic image](development-validation.md#future-kexec-diagnostic-sessions)
+The separate [kexec diagnostic image](development/system-models.md#future-kexec-diagnostic-sessions)
 provides a future headless maintenance environment. Its QEMU test enters the
 standalone image with a new kernel boot ID and working diagnostic services.
 No physical transition or performance qualification is implied.
-The [Facter hardware comparison](development-validation.md#facter-hardware-comparison)
+The [Facter hardware comparison](development/system-models.md#facter-hardware-comparison)
 is complete. Its inferred policy did not justify replacing the curated hardware
 configuration; raw reports and closure receipts remain private.
 VM results do not replace physical acceptance.
