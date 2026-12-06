@@ -919,6 +919,15 @@
       "purpose": "optimization framework output optimization-zstd-runner"
     },
     {
+      "id": "entry-point-isolation",
+      "output": "checks.entry-point-isolation",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Packaged validator and proton-lab entry points ignore same-named modules in the working directory"
+    },
+    {
       "id": "validation-catalogue-integrity",
       "output": "checks.validation-catalogue-integrity",
       "kind": "check",

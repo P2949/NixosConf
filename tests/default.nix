@@ -28,7 +28,7 @@ let
           ''
             cd "$src"
             export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$src/scripts"
-            python -m repository check ${name} .
+            python -P -m repository check ${name} .
             touch "$out"
           ''
       )

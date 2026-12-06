@@ -223,5 +223,25 @@ class FrozenControlTests(RepoFixture):
         self.assertIn("not present locally", detail)
 
 
+class EntryPointIsolationTests(unittest.TestCase):
+    """A checkout-local module must never shadow the implementation `scripts/repo` pins."""
+
+    def test_working_directory_modules_do_not_shadow_the_repository_package(self):
+        with tempfile.TemporaryDirectory() as temp:
+            shadow = Path(temp) / "repository"
+            shadow.mkdir()
+            (shadow / "__init__.py").write_text("")
+            (shadow / "run.py").write_text("print('SHADOWED')\n")
+            result = subprocess.run(
+                [str(ROOT / "scripts" / "repo"), "--help"],
+                cwd=temp,
+                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+                capture_output=True,
+                text=True,
+            )
+        self.assertNotIn("SHADOWED", result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
