@@ -113,6 +113,21 @@ class RunnerOutputTests(ValidationFixture):
         self.assertIn("already running", result.stderr + result.stdout)
         self.assertFalse(self.receipt("full").exists())
 
+    def test_admission_fails_closed_while_a_qualification_holds_the_lock(self):
+        self.validate("full")
+        self.validate("require-receipt", "full", self.sha)
+        lock_dir = self.root / ".git/local-validation/locks"
+        with (lock_dir / f"{self.sha}-full.lock").open("w") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            blocked = self.validate("require-receipt", "full", self.sha, ok=False)
+            self.assertTrue(self.receipt("full").exists())
+        self.assertIn("in progress", blocked.stderr + blocked.stdout)
+        self.validate("require-receipt", "full", self.sha)
+
+    def test_qualification_verifies_its_own_receipt_while_holding_the_lock(self):
+        result = self.validate("full")
+        self.assertIn("PASS receipt", result.stdout)
+
     def test_termination_stops_the_owned_stage_and_leaves_no_receipt(self):
         self.env["SLEEP_STAGE"] = "60"
         env = dict(self.env, NIXOSCONF_VALIDATOR_REV=self.sha)

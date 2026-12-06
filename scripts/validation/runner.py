@@ -99,9 +99,9 @@ def execute(name, command, logdir, verbose):
 
 def acquire_lock(commit, mode):
     """Serialize validation of the same commit and mode; concurrent admission fails closed."""
-    directory = receipts.metadata() / "locks"
-    directory.mkdir(parents=True, exist_ok=True)
-    handle = (directory / f"{commit}-{mode}.lock").open("w")
+    path = receipts.lock_path(commit, mode)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = path.open("a")
     try:
         fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
@@ -221,7 +221,7 @@ def run(mode, base=None, head="HEAD", verbose=False):
     temporary = destination.with_suffix(".tmp")
     temporary.write_text(json.dumps(data, indent=2) + "\n")
     os.replace(temporary, destination)
-    receipts.require(mode, source["commit"], selector)
+    receipts.require(mode, source["commit"], selector, qualifying=True)
     lock.close()
     print("PASS receipt: " + str(destination))
 
