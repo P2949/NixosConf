@@ -14,7 +14,12 @@ class DomainTests(unittest.TestCase):
         names = [d["name"] for d in DOMAINS]
         self.assertEqual(len(names), len(set(names)))
         for domain in DOMAINS:
-            for path in [domain["entry"], *domain["owner"], *domain["docs"]]:
+            for path in [
+                domain["entry"],
+                *domain["owner"],
+                *domain.get("tests", []),
+                *domain["docs"],
+            ]:
                 self.assertTrue((ROOT / path).exists(), f"{domain['name']}: {path}")
 
     def test_checks_are_catalogued_targets(self):

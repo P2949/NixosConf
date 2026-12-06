@@ -8,6 +8,7 @@
       "owner": ["modules/hardware/intel-package-power", "modules/hardware/commander-core"],
       "interface": "hardware.intelPackagePower, hardware.commanderCore",
       "checks": ["commander-core-config", "commander-core-python"],
+      "tests": ["tests/hardware/"],
       "docs": []
     },
     {
@@ -17,6 +18,7 @@
       "owner": ["modules/hardware/lact-policy", "modules/gaming/default.nix", "packages/gamemode-gpu-profile", "packages/lact"],
       "interface": "hardware.lactPolicy, programs.gamemode.gpuProfile",
       "checks": ["gpu-policy", "gamemode-gpu-profile", "desktop-evaluation"],
+      "tests": ["tests/workstation/gpu-policy/"],
       "docs": ["docs/gpu-management.md"]
     },
     {
@@ -26,6 +28,7 @@
       "owner": ["home/p2949/persistence/default.nix", "home/p2949/persistence/ephemeral-directories.nix", "home/p2949/persistence/ephemeral-files.nix", "modules/storage/ephemeral-application-state/default.nix"],
       "interface": "workstation.ephemeralApplicationState",
       "checks": ["desktop-evaluation", "granular-impermanence"],
+      "tests": ["tests/storage/ephemeral-root/"],
       "docs": ["docs/persistence-contract.md", "docs/ephemeral-state-audit.md"]
     },
     {
@@ -35,6 +38,7 @@
       "owner": ["modules/storage/ephemeral-btrfs-root/default.nix", "hosts/desktop/disko.nix"],
       "interface": "boot.ephemeralBtrfsRoot",
       "checks": ["ephemeral-root-config", "ephemeral-root-shell", "reset-control", "persistent-fallback"],
+      "tests": ["tests/storage/ephemeral-root/"],
       "docs": ["docs/impermanence.md"]
     },
     {
@@ -53,6 +57,7 @@
       "owner": ["modules/workstation/stutter/default.nix", "hosts/desktop/stutter/validation.nix"],
       "interface": "services.stutterBounded",
       "checks": ["stutter-service-config", "stutter-research-config", "desktop-evaluation"],
+      "tests": ["tests/workstation/stutter/", "tests/workstation/evaluation/stutter.nix"],
       "docs": ["docs/stutter.md"]
     },
     {
@@ -62,6 +67,7 @@
       "owner": ["packages/proton", "packages/mesa"],
       "interface": "packages proton-*, proton-lab",
       "checks": ["proton-lab"],
+      "tests": ["tests/packages/proton/"],
       "docs": ["docs/proton.md"]
     },
     {
@@ -80,6 +86,7 @@
       "owner": ["scripts/validation", "scripts/validation/catalogue.json", "scripts/repository"],
       "interface": "scripts/validate fast|affected|full|all",
       "checks": ["local-validation-policy", "validation-selection", "validation-catalogue-integrity"],
+      "tests": ["tests/validation/", "tests/architecture/"],
       "docs": ["docs/local-validation.md"]
     },
     {
