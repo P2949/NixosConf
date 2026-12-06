@@ -64,7 +64,7 @@ Tests and their derivations remain authoritative in `tests/default.nix` and
 `flake.nix`. The [catalogue](../scripts/validation/catalogue.json) classifies every flake check and
 package (kind, tier, domain, purpose); selection in `scripts/validation/selection.py` derives its
 storage, optimization and workstation sets and the ordered extra stages from it, and
-`validation-catalogue-integrity` (VAL001) rejects drift between the catalogue and the flake outputs.
+`validation-catalogue-integrity` (VAL001) rejects drift between the catalogue and the flake outputs and, through the catalogue loader, targets no mode would run: unknown or missing integration domains, wrong kind/tier pairs, extra stages without consecutive orders, unsupported expectation classes.
 Explicit tools such as the interactive recovery VM and the control-identity gate are catalogued with
 tier `explicit` and never run by the ordinary modes.
 The control-identity gate passes only on the frozen source (lock hash, nixpkgs revision and exact
@@ -124,6 +124,12 @@ Hooks, the candidate-owned validator and the writable receipt directory are cons
 for a sole owner, not independent adversarial boundaries. Anyone who can edit the checkout and Git
 metadata can edit the validator or forge a receipt. Local-only exact-source admission is retained;
 branch protection and the immutable tag rules are neither changed nor investigated here.
+
+Within that boundary the tooling still defends against accidents. The validator, `proton-lab` and
+`scripts/repo` start Python with `-P`, so a same-named module in the current directory cannot shadow
+the pinned implementation (`entry-point-isolation` builds the real wrappers beside shadow modules).
+Receipt admission reads under a shared lock and is refused while a qualification of the same commit
+and mode holds the exclusive one; the qualifier verifies its own fresh receipt without it.
 
 An *external local trusted publisher* is a design option, not a requirement and not provisioned: a
 separate restricted account or VM that fetches the exact candidate commit, validates it with a
