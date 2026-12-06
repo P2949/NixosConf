@@ -161,18 +161,18 @@
     "stutter": {
       "flake": false,
       "locked": {
-        "lastModified": 1796321860,
-        "narHash": "sha256-g5o8JyJtj8rmDuOfaZXKx4lHEpJv3eO7MKP0OwUlArs=",
-        "owner": "P2949",
-        "repo": "stutter",
-        "rev": "97c1f7574a79bfcb7bdf5c01efe6b46ddbde55e4",
-        "type": "github"
+        "lastModified": 1796529459,
+        "narHash": "sha256-Aq2PxTePH2hwk9MyKEVFuSsf0BNeElVnk5vTBgY+X6E=",
+        "ref": "refs/heads/feat/system-wide-autotune",
+        "rev": "4235ef2f7524109aa507df3808acc4240590090b",
+        "revCount": 2275,
+        "type": "git",
+        "url": "file:///home/p2949/Development/stutter"
       },
       "original": {
-        "owner": "P2949",
-        "repo": "stutter",
-        "rev": "97c1f7574a79bfcb7bdf5c01efe6b46ddbde55e4",
-        "type": "github"
+        "rev": "4235ef2f7524109aa507df3808acc4240590090b",
+        "type": "git",
+        "url": "file:///home/p2949/Development/stutter"
       }
     },
     "zen-browser": {
