@@ -64,6 +64,7 @@
           python tests/validation/test_admission.py
           python tests/validation/test_source_binding.py
           python tests/validation/test_hooks.py
+          python tests/validation/test_output.py
           python tests/validation/test_policy.py
           touch "$out"
         '';

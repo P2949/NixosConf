@@ -80,11 +80,25 @@ class ValidationFixture(unittest.TestCase):
                     for path, content in originals.items():
                         path.write_bytes(content)
                 sys.exit(status)
+            def noise():
+                for i in range(int(os.environ.get("NOISY_LINES", "0"))):
+                    print(f"noise line {i}")
+                if os.environ.get("HUGE_LINE"):
+                    sys.stdout.write("x" * int(os.environ["HUGE_LINE"]) + "\n")
+                sys.stdout.flush()
+
+            if os.environ.get("SLEEP_STAGE"):
+                Path(".git/child.pid").write_text(str(os.getpid()))
+                import time
+
+                time.sleep(int(os.environ["SLEEP_STAGE"]))
+            noise()
             if args[0] == "build" and args[1].endswith("#stock-contamination-negative"):
                 behavior = os.environ.get("NEGATIVE_BEHAVIOR", "expected")
                 if behavior == "expected":
                     print("System closure /nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-nixos-system-fixture contains the following disallowed paths:")
                     print("/nix/store/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-nixos-opt-pgo-fixture")
+                    noise()
                     sys.exit(int(os.environ.get("NEGATIVE_STATUS", "1")))
                 if behavior == "unrelated":
                     print("unrelated build failure")
