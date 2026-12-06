@@ -1,7 +1,9 @@
 """Regression coverage for local validation selection decisions."""
 
+import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
@@ -97,6 +99,73 @@ class SelectionTests(unittest.TestCase):
                 result = ci.select([path], "affected")
                 self.assertEqual(result["targets"], ["workstation-smoke"])
                 self.assertTrue(result["desktop"])
+
+
+class CatalogueTests(unittest.TestCase):
+    """The catalogue reproduces the original stage membership and order independently."""
+
+    def test_original_membership_and_order(self):
+        self.assertEqual(
+            ci.STORAGE,
+            {
+                "granular-impermanence",
+                "reset-control",
+                "impermanence-root-safety",
+                "interrupted-recovery",
+                "persistent-identity",
+                "persistent-fallback",
+                "blank-disk-reconstruction",
+                "recovery-iso",
+                "activation-safety-actions",
+            },
+        )
+        self.assertEqual(
+            ci.OPTIMIZATION,
+            {"boehmgc-compiler-preparation", "nix-evaluation-gc-consumers"},
+        )
+        self.assertEqual(ci.WORKSTATION, {"workstation-smoke"})
+        self.assertEqual(
+            ci.EXTRA,
+            [
+                "benchmark-appliance-test",
+                "immutable-etc-userborn",
+                "aarch64-binfmt",
+                "kexec-diagnostic-test",
+                "distributed-builds",
+                "stock-contamination-negative",
+            ],
+        )
+
+    def write(self, mutate):
+        data = json.loads(ci.CATALOGUE.read_text())
+        mutate(data)
+        path = Path(tempfile.mkdtemp()) / "catalogue.json"
+        path.write_text(json.dumps(data))
+        return path
+
+    def test_rejects_unknown_tier_duplicates_and_schema(self):
+        def tier(d):
+            d["targets"][0]["tier"] = "sometimes"
+
+        def duplicate_id(d):
+            d["targets"].append(dict(d["targets"][0], output="checks.other"))
+
+        def duplicate_output(d):
+            d["targets"].append(dict(d["targets"][0], id="other"))
+
+        def schema(d):
+            d["schemaVersion"] = 2
+
+        for mutate in (tier, duplicate_id, duplicate_output, schema):
+            with self.subTest(mutate=mutate.__name__), self.assertRaises(ValueError):
+                ci.load_catalogue(self.write(mutate))
+
+    def test_shipped_catalogue_is_valid_and_complete_per_kind(self):
+        data = ci.load_catalogue()
+        for target in data["targets"]:
+            prefix = "checks." if target["kind"] == "check" else "packages."
+            self.assertTrue(target["output"].startswith(prefix), target["id"])
+            self.assertTrue(target["purpose"], target["id"])
 
 
 if __name__ == "__main__":

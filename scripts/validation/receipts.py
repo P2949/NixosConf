@@ -6,15 +6,6 @@ import json
 from pathlib import Path
 import subprocess
 
-EXTRA = [
-    "benchmark-appliance-test",
-    "immutable-etc-userborn",
-    "aarch64-binfmt",
-    "kexec-diagnostic-test",
-    "distributed-builds",
-    "stock-contamination-negative",
-]
-
 
 def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
@@ -153,7 +144,7 @@ def require(mode, commit, selector, expected_base=None):
     if selected["desktop"]:
         stages += ["desktop"]
     if mode == "all":
-        stages += EXTRA
+        stages += selector.EXTRA
     results = data.get("stages")
     if (
         not isinstance(results, list)

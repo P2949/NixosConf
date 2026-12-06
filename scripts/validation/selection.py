@@ -1,20 +1,46 @@
 """Select local integration builds from a NUL-delimited git diff on stdin."""
 
 import json
+from pathlib import Path
 import sys
 
-STORAGE = {
-    "granular-impermanence",
-    "reset-control",
-    "impermanence-root-safety",
-    "interrupted-recovery",
-    "persistent-identity",
-    "persistent-fallback",
-    "blank-disk-reconstruction",
-    "recovery-iso",
-    "activation-safety-actions",
-}
-OPTIMIZATION = {"boehmgc-compiler-preparation", "nix-evaluation-gc-consumers"}
+CATALOGUE = Path(__file__).with_name("catalogue.json")
+TIERS = {"fast", "integration", "extra", "explicit", "none"}
+
+
+def load_catalogue(path=CATALOGUE):
+    """Load the catalogue and reject unknown tiers, duplicate ids and duplicate outputs."""
+    data = json.loads(Path(path).read_text())
+    if data.get("schemaVersion") != 1:
+        raise ValueError("unsupported catalogue schema")
+    seen_ids, seen_outputs = set(), set()
+    for target in data["targets"]:
+        if target["tier"] not in TIERS:
+            raise ValueError("unknown tier: " + target["tier"])
+        if target["id"] in seen_ids or target["output"] in seen_outputs:
+            raise ValueError("duplicate catalogue target: " + target["id"])
+        seen_ids.add(target["id"])
+        seen_outputs.add(target["output"])
+    return data
+
+
+def domain(name, catalogue):
+    return {
+        t["id"]
+        for t in catalogue["targets"]
+        if t["tier"] == "integration" and name in t["domains"]
+    }
+
+
+_CATALOGUE = load_catalogue()
+STORAGE = domain("storage", _CATALOGUE)
+OPTIMIZATION = domain("optimization", _CATALOGUE)
+WORKSTATION = domain("workstation", _CATALOGUE)
+EXTRA = [
+    t["id"]
+    for t in sorted(_CATALOGUE["targets"], key=lambda t: t.get("order", 0))
+    if t["tier"] == "extra"
+]
 
 
 def select(paths, mode):
@@ -82,7 +108,7 @@ def select(paths, mode):
         ):
             desktop = True
     if mode == "full":
-        targets.update(STORAGE | OPTIMIZATION | {"workstation-smoke"})
+        targets.update(STORAGE | OPTIMIZATION | WORKSTATION)
     return {
         "targets": sorted(targets),
         "integration": bool(targets),

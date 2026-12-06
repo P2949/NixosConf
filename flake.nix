@@ -77,6 +77,7 @@
           username
           optimization
           ;
+        packageNames = builtins.attrNames inputs.self.packages.${system};
       };
       development = import ./flake/development.nix { inherit inputs pkgs pkgsUnstable; };
     in

@@ -103,7 +103,7 @@ def run(mode, base=None, head="HEAD"):
         else []
     )
     if mode == "all":
-        targets += receipts.EXTRA
+        targets += selector.EXTRA
     for target in targets:
         name = "desktop" if target.startswith("nixosConfigurations.") else target
         commands.append(
