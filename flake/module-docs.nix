@@ -18,6 +18,7 @@ in
       lactPolicy = options.hardware.lactPolicy;
     };
     programs.gamemode.gpuProfile = options.programs.gamemode.gpuProfile;
+    services.stutterBounded = options.services.stutterBounded;
   };
   transformOptions =
     option:

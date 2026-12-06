@@ -7,10 +7,7 @@
     ./disko.nix
     ./persistence.nix
     ./ephemeral-root.nix
-    ./stutter-validation-kernels.nix
-    ./stutter-validation.nix
-    ./stutter-tools.nix
-    ./stutter-service.nix
+    ./stutter
     ./gpu-policy.nix
 
     ../../profiles/workstation.nix
@@ -23,14 +20,6 @@
   ];
 
   networking.hostName = "desktop";
-
-  # Stutter's bounded always-on service (controller as the desktop account plus a root worker).
-  # The binary is the release build of the Stutter commit pinned in flake.nix, added to the store
-  # with `nix-store --add-fixed sha256` and pinned here by the hash of the file.
-  services.stutterBounded = {
-    enable = true;
-    binarySha256 = "6922c7c6d09f4fad2e1a02902da6440fa28823b423f54b78f2e8853c020942bc";
-  };
 
   workstation.activationSafety = {
     enable = true;
