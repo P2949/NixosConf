@@ -67,6 +67,11 @@ storage, optimization and workstation sets and the ordered extra stages from it,
 `validation-catalogue-integrity` (VAL001) rejects drift between the catalogue and the flake outputs.
 Explicit tools such as the interactive recovery VM and the control-identity gate are catalogued with
 tier `explicit` and never run by the ordinary modes.
+The control-identity gate passes only on the frozen source (lock hash, nixpkgs revision and exact
+system closures from `optimization/control/stock.nix`); productive branches whose lock has moved
+fail it by design. What stays checkable everywhere is the record itself: `scripts/repo doctor`
+(`control:frozen-tag`) verifies `stock.nix` against its protected tag (tag object, tree, revision and
+lock hash) and the record is never edited to follow productive sources.
 
 Console output is concise: one start and one result line per stage with its duration, and on failure
 at most 80 tail lines (2 KiB per line) plus the log location; `--verbose` streams everything. The

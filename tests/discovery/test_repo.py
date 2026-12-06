@@ -172,5 +172,56 @@ class DiscoveryTests(RepoFixture):
         self.assertLessEqual(len(text), 16384 + 200)
 
 
+class FrozenControlTests(RepoFixture):
+    def record(self, **overrides):
+        """Commit a frozen-control record and tag it, as the protected tag does."""
+        self.write("flake.lock", "{}\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "frozen")
+        self.git("tag", "-a", "-m", "frozen", "stock-v1")
+        import hashlib
+
+        values = dict(
+            tag="stock-v1",
+            tagObject=self.git("rev-parse", "refs/tags/stock-v1").strip(),
+            revision=self.git("rev-parse", "HEAD").strip(),
+            tree=self.git("rev-parse", "HEAD^{tree}").strip(),
+            lockSha256=hashlib.sha256(b"{}\n").hexdigest(),
+        )
+        values.update(overrides)
+        body = "".join(f'  {k} = "{v}";\n' for k, v in values.items())
+        self.write("optimization/control/stock.nix", "{\n" + body + "}\n")
+
+    def check(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from repository import discovery
+
+        return discovery.frozen_control(self.root)
+
+    def test_matching_record_is_accepted(self):
+        self.record()
+        ok, detail = self.check()
+        self.assertTrue(ok, detail)
+
+    def test_each_wrong_field_is_rejected_by_name(self):
+        for field in ("tagObject", "tree", "revision", "lockSha256"):
+            with self.subTest(field=field):
+                self.record(**{field: "0" * 40 if field != "lockSha256" else "0" * 64})
+                ok, detail = self.check()
+                self.assertFalse(ok)
+                self.assertIn(field, detail)
+                self.git("tag", "-d", "stock-v1")
+                self.git("reset", "-q", "--hard", self.base)
+
+    def test_absent_tag_is_reported_not_failed(self):
+        self.write(
+            "optimization/control/stock.nix",
+            '{\n  tag = "missing-tag";\n}\n',
+        )
+        ok, detail = self.check()
+        self.assertTrue(ok)
+        self.assertIn("not present locally", detail)
+
+
 if __name__ == "__main__":
     unittest.main()

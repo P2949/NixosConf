@@ -6,9 +6,11 @@ prints one versioned document on stdout and nothing else; diagnostics go to stde
 
 import argparse
 import ast
+import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -327,6 +329,48 @@ def tool(name):
     return shutil.which(name)
 
 
+def frozen_control(root):
+    """Verify the frozen control record in stock.nix against its own protected Git tag."""
+    stock = root / "optimization/control/stock.nix"
+    if not stock.is_file():
+        return True, "no frozen control record"
+    text = stock.read_text()
+
+    def field(name):
+        match = re.search(rf'^\s*{name}\s*=\s*"([^"]*)";', text, re.M)
+        return match.group(1) if match else None
+
+    def git(*args):
+        done = subprocess.run(
+            ["git", "-C", str(root), *args], capture_output=True, text=True
+        )
+        return done.stdout.strip() if done.returncode == 0 else None
+
+    tag = field("tag")
+    if not tag:
+        return False, "stock.nix names no tag"
+    tag_object = git("rev-parse", "--verify", "--quiet", f"refs/tags/{tag}")
+    if tag_object is None:
+        return True, f"tag {tag} not present locally; identity not re-verified"
+    problems = []
+    if tag_object != field("tagObject"):
+        problems.append("tagObject")
+    if git("rev-parse", f"{tag}^{{tree}}") != field("tree"):
+        problems.append("tree")
+    if git("rev-parse", f"{tag}^{{commit}}") != field("revision"):
+        problems.append("revision")
+    lock = subprocess.run(
+        ["git", "-C", str(root), "show", f"{tag}:flake.lock"], capture_output=True
+    )
+    if lock.returncode != 0 or hashlib.sha256(lock.stdout).hexdigest() != field(
+        "lockSha256"
+    ):
+        problems.append("lockSha256")
+    if problems:
+        return False, f"{tag} disagrees with stock.nix on: {', '.join(problems)}"
+    return True, f"{tag} matches stock.nix (tag object, tree, revision, lock)"
+
+
 def cmd_doctor(args):
     root = root_of()
     checks = []
@@ -377,6 +421,8 @@ def cmd_doctor(args):
         text=True,
     ).stdout.splitlines()
     add("tree:clean", not dirty, f"{len(dirty)} uncommitted path(s)")
+    ok, detail = frozen_control(root)
+    add("control:frozen-tag", ok, detail)
     repo = rules.Repository(root)
     hygiene = rules.hygiene(repo)
     add("hygiene:repository", not hygiene, f"{len(hygiene)} finding(s)")
