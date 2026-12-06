@@ -73,6 +73,28 @@ in
           touch "$out"
         '';
 
+    ephemeral-root-scripts =
+      pkgs.runCommand "check-ephemeral-root-scripts"
+        {
+          src = repoSource;
+          nativeBuildInputs = [
+            pkgs.python3
+            pkgs.ruff
+          ];
+        }
+        ''
+          cd "$src"
+          export PYTHONDONTWRITEBYTECODE=1
+          ruff format --no-cache --check tests/storage/ephemeral-root
+          ruff check --no-cache tests/storage/ephemeral-root
+          # The VM driver executes probes.py then driver.py after an injected data prefix; both
+          # must compile together without Nix interpolation.
+          cat tests/storage/ephemeral-root/probes.py tests/storage/ephemeral-root/driver.py > "$TMPDIR/script.py"
+          python -c 'import sys; compile(open(sys.argv[1]).read(), "ephemeral-root", "exec")' "$TMPDIR/script.py"
+          ! grep -n '\$\{' tests/storage/ephemeral-root/probes.py tests/storage/ephemeral-root/driver.py
+          touch "$out"
+        '';
+
     gpu-policy = import ./workstation/gpu-policy { inherit pkgs; };
     gamemode-gpu-profile = import ./packages/gamemode-gpu-profile { inherit pkgs; };
     validation-selection =

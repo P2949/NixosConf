@@ -205,6 +205,15 @@
       "purpose": "Optimization schema checks"
     },
     {
+      "id": "ephemeral-root-scripts",
+      "output": "checks.ephemeral-root-scripts",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Ephemeral-root VM driver and probe scripts lint and compile"
+    },
+    {
       "id": "proton-lab",
       "output": "checks.proton-lab",
       "kind": "check",
