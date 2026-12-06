@@ -119,9 +119,9 @@ class DiscoveryTests(RepoFixture):
             "import pkg.output as absolute\n",
         )
         self.git("add", ".")
-        rows = json.loads(
-            self.repo("imports", "tools/pkg/runner.py", "--json").stdout
-        )["data"]["edges"]
+        rows = json.loads(self.repo("imports", "tools/pkg/runner.py", "--json").stdout)[
+            "data"
+        ]["edges"]
         targets = {row["path"] for row in rows}
         self.assertTrue(
             {

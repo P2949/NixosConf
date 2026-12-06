@@ -197,7 +197,9 @@ def python_imports(repo, path):
                     continue
                 option = first(roots, [*parts, alias.name])
                 if option:
-                    found.append((node.lineno, f"{dots}.{alias.name}".lstrip("."), option))
+                    found.append(
+                        (node.lineno, f"{dots}.{alias.name}".lstrip("."), option)
+                    )
     return sorted(set(found))
 
 
