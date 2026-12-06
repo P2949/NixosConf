@@ -92,6 +92,8 @@ class ValidationFixture(unittest.TestCase):
                 import time
 
                 time.sleep(int(os.environ["SLEEP_STAGE"]))
+            if os.environ.get("MUTATE_SOURCE"):
+                Path(os.environ["MUTATE_SOURCE"]).write_text("modified while validating\n")
             noise()
             if args[0] == "build" and args[1].endswith("#stock-contamination-negative"):
                 behavior = os.environ.get("NEGATIVE_BEHAVIOR", "expected")

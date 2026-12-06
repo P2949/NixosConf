@@ -133,6 +133,45 @@ class AdmissionTests(ValidationFixture):
             self.receipt("all").write_text(json.dumps(data))
             self.validate("require-receipt", "all", self.sha, ok=False)
 
+    def test_reordered_missing_and_duplicated_stages_are_rejected(self):
+        self.validate("full")
+        original = json.loads(self.receipt("full").read_text())
+        self.assertGreater(len(original["stages"]), 1)
+        edits = [
+            lambda d: d["stages"].reverse(),
+            lambda d: d["stages"].pop(),
+            lambda d: d["stages"].append(dict(d["stages"][0])),
+            lambda d: d.update(stages=[]),
+        ]
+        for edit in edits:
+            data = json.loads(json.dumps(original))
+            edit(data)
+            self.receipt("full").write_text(json.dumps(data))
+            self.validate("require-receipt", "full", self.sha, ok=False)
+        self.receipt("full").write_text(json.dumps(original))
+        self.validate("require-receipt", "full", self.sha)
+
+    def test_source_modified_while_validating_leaves_no_receipt(self):
+        self.env["MUTATE_SOURCE"] = "flake.lock"
+        result = self.validate("full", ok=False)
+        self.assertIn("clean committed tree", result.stderr + result.stdout)
+        self.assertFalse(self.receipt("full").exists())
+
+    def test_a_receipt_cannot_be_reused_for_another_commit_or_tree(self):
+        self.validate("full")
+        (self.root / "second.txt").write_text("second\n")
+        self.cmd("git", "add", ".")
+        self.cmd("git", "commit", "-m", "second")
+        second = self.head()
+        self.validate("require-receipt", "full", second, ok=False)
+        # Copying proof for the first commit into the second commit's slot is stale proof.
+        target = self.receipt("full", second)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(self.receipt("full").read_text())
+        self.validate("require-receipt", "full", second, ok=False)
+        # A rewritten lock file also invalidates the original proof.
+        self.validate("require-receipt", "full", self.sha)
+
     def test_feature_push_binds_the_receipt_to_the_merge_base_with_local_main(self):
         feature = self.feature_with_change()
         self.push_hook(feature, ok=False)
