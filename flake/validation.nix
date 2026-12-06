@@ -144,7 +144,10 @@ in
             checkNames = builtins.attrNames baseChecks ++ [ "validation-catalogue-integrity" ];
             inherit packageNames;
           };
-          pkgs.runCommand "check-validation-catalogue-integrity" { } ''
+          # The loader rejects unreachable or misclassified targets (domains, tiers, ordering,
+          # expectation classes); importing the selector runs it on the shipped catalogue.
+          pkgs.runCommand "check-validation-catalogue-integrity" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=${../scripts} python -P -c "import validation.selection"
             touch "$out"
           '';
       }
