@@ -104,6 +104,8 @@ def cmd_map(args):
             f"  interface: {d['interface']}",
             f"  checks:    {', '.join(d['checks'])}",
         ]
+        if d.get("tests"):
+            lines.append(f"  tests:     {', '.join(d['tests'])}")
         if d["docs"]:
             lines.append(f"  docs:      {', '.join(d['docs'])}")
     return emit(args, "map", {"domains": domains}, lines)
@@ -121,7 +123,12 @@ def classify_file(path):
 
 def cmd_files(args):
     (domain,) = domain_or_error(args.domain)
-    roots = [domain["entry"], *domain["owner"], *domain["docs"]]
+    roots = [
+        domain["entry"],
+        *domain["owner"],
+        *domain.get("tests", []),
+        *domain["docs"],
+    ]
     repo = rules.Repository(root_of())
     rows = []
     for name in repo.files:
