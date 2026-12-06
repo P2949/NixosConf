@@ -210,6 +210,10 @@ in
       inherit (desktopSystem) config;
     };
 
+    stutter-service-config = import ./workstation/stutter/service-config.nix {
+      inherit pkgs username desktopSystem;
+    };
+
     ephemeral-root-config = import ./storage/ephemeral-root/config.nix {
       inherit pkgs;
     };

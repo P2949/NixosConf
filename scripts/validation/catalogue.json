@@ -106,6 +106,15 @@
       "purpose": "Desktop evaluation assertions by domain"
     },
     {
+      "id": "stutter-service-config",
+      "output": "checks.stutter-service-config",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Stutter bounded service identity, default-off, order and state marker"
+    },
+    {
       "id": "ephemeral-root-config",
       "output": "checks.ephemeral-root-config",
       "kind": "check",

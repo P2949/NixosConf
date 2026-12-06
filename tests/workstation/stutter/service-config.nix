@@ -1,0 +1,61 @@
+# Stutter bounded service: immutable identity, default-off behaviour, host enablement, startup
+# order and the persisted state marker. Evaluation only; nothing is built or activated.
+{
+  pkgs,
+  username,
+  desktopSystem,
+}:
+let
+  inherit (pkgs) lib;
+  workerUnit = "stutter-privileged-worker@.service";
+  controllerUnit = "stutter-autotune-bounded@.service";
+  settings = desktopSystem.config;
+  with' = module: (desktopSystem.extendModules { modules = [ module ]; }).config;
+  disabled = with' { services.stutterBounded.enable = lib.mkForce false; };
+  badHash = with' { services.stutterBounded.binarySha256 = lib.mkForce "not-a-sha256"; };
+  failing = config: builtins.filter (a: !a.assertion) config.assertions;
+  units = settings.systemd.units;
+  persisted = settings.environment.persistence."/persist".directories;
+  stateDirectory =
+    prefix:
+    builtins.filter (entry: entry.directory == "/var/lib/stutter/${prefix}-${username}") persisted;
+  tomlText = settings.environment.etc."stutter/autotune-bounded-${username}.toml".text;
+in
+# Host enablement: the desktop opts in with a pinned 64-hex binary hash.
+assert settings.services.stutterBounded.enable;
+assert builtins.match "[0-9a-f]{64}" settings.services.stutterBounded.binarySha256 != null;
+assert settings.services.stutterBounded.user == username;
+# Immutable identity: units execute a store path and never a checkout or home directory.
+assert
+  builtins.match ".*ExecStart=/nix/store/[a-z0-9]+-stutter privileged-worker .*"
+    units.${workerUnit}.text != null;
+assert
+  builtins.match ".*ExecStart=/nix/store/[a-z0-9]+-stutter autotune .*" units.${controllerUnit}.text
+  != null;
+assert builtins.match ".*/home/.*" units.${workerUnit}.text == null;
+assert builtins.match ".*@(BINARY|SYSTEMCTL|CONFIG_DIR)@.*" units.${controllerUnit}.text == null;
+# Order: only the root worker starts with the system; it starts the controller after itself.
+assert builtins.elem "stutter-privileged-worker@${username}.service"
+  settings.systemd.targets.multi-user.wants;
+assert
+  !builtins.elem "stutter-autotune-bounded@${username}.service" settings.systemd.targets.multi-user.wants;
+assert builtins.match ".*manage_privileged_worker = false.*" tomlText != null;
+assert builtins.match ".*worker_only_mutation = true.*" tomlText != null;
+# Default-off: disabling renders no units, no configuration and no startup entry.
+assert !(disabled.systemd.units ? ${workerUnit});
+assert !(disabled.systemd.units ? ${controllerUnit});
+assert !(disabled.environment.etc ? "stutter/autotune-bounded-${username}.toml");
+assert
+  !builtins.elem "stutter-privileged-worker@${username}.service" disabled.systemd.targets.multi-user.wants;
+# A malformed pin is rejected by an assertion rather than silently accepted.
+assert failing settings == [ ];
+assert lib.any (a: lib.hasInfix "binarySha256" a.message) (failing badHash);
+# Persisted state marker: both privilege domains keep private recovery state.
+assert builtins.length (stateDirectory "autotune") == 1;
+assert (builtins.head (stateDirectory "autotune")).mode == "0700";
+assert (builtins.head (stateDirectory "autotune")).user == username;
+assert builtins.length (stateDirectory "worker") == 1;
+assert (builtins.head (stateDirectory "worker")).mode == "0700";
+pkgs.runCommand "check-stutter-service-config" { } ''
+  touch "$out"
+''

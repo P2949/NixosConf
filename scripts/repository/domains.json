@@ -52,7 +52,7 @@
       "entry": "hosts/desktop/stutter/default.nix",
       "owner": ["modules/workstation/stutter/default.nix", "hosts/desktop/stutter/validation.nix"],
       "interface": "services.stutterBounded",
-      "checks": ["desktop-evaluation"],
+      "checks": ["stutter-service-config", "desktop-evaluation"],
       "docs": ["docs/stutter.md"]
     },
     {
