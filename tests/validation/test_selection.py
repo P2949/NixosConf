@@ -206,7 +206,10 @@ class CatalogueTests(unittest.TestCase):
         def schema(d):
             d["schemaVersion"] = 2
 
-        for mutate in (tier, duplicate_id, duplicate_output, schema):
+        def expected(d):
+            d["targets"][0]["expected"] = "maybe"
+
+        for mutate in (tier, duplicate_id, duplicate_output, schema, expected):
             with self.subTest(mutate=mutate.__name__), self.assertRaises(ValueError):
                 ci.load_catalogue(self.write(mutate))
 

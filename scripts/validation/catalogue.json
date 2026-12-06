@@ -465,8 +465,8 @@
       "kind": "explicit",
       "tier": "explicit",
       "domains": [],
-      "expected": "pass",
-      "purpose": "Frozen stock control identity gate (explicit; productive sources may legitimately fail)"
+      "expected": "fails-on-productive-source",
+      "purpose": "Frozen stock control identity gate: passes only on the protected tag's source and fails on productive sources"
     },
     {
       "id": "benchmark-appliance",
