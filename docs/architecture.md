@@ -103,3 +103,11 @@ Start at the entry, change the owner, expose through the interface, then run the
 Generated option documentation is built on demand with `nix build .#module-docs` and never committed.
 Quality thresholds (about 500-800 lines per file, 80-100 per function, complexity above 15) are
 advisory and reported by `./scripts/repo report-quality`; they are not hard caps.
+
+## Documents by topic
+
+- Persistence: [contract](persistence-contract.md), [architecture](impermanence.md), [state audit](ephemeral-state-audit.md).
+- Recovery: [backup and restore](backup-restore.md), [secrets bootstrap](bootstrap-secrets.md), [reconstruction](reconstruction.md).
+- Experiments: [framework](optimization.md), [stock control](stock-control.md), [stock policy](stock-policy.md), [optimization index](../optimization/README.md).
+- [Qualification baseline](baselines/pre-optimization/baseline-final.md) and [history index](history/README.md).
+- [Development tooling](development-validation.md); [GPU](gpu-management.md); [Proton](proton.md).
