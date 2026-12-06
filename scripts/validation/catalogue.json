@@ -1,0 +1,1030 @@
+{
+  "schemaVersion": 1,
+  "desktop": {
+    "id": "desktop",
+    "output": "nixosConfigurations.desktop.config.system.build.toplevel",
+    "purpose": "Desktop system closure"
+  },
+  "targets": [
+    {
+      "id": "activation-safety",
+      "output": "checks.activation-safety",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Activation guard shell behaviour"
+    },
+    {
+      "id": "activation-safety-config",
+      "output": "checks.activation-safety-config",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Activation-safety module configuration invariants"
+    },
+    {
+      "id": "baseline-collector",
+      "output": "checks.baseline-collector",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Baseline collector script syntax and shellcheck"
+    },
+    {
+      "id": "boehmgc-pgo-tools",
+      "output": "checks.boehmgc-pgo-tools",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "PGO tool packaging metadata"
+    },
+    {
+      "id": "boehmgc-thinlto-metadata",
+      "output": "checks.boehmgc-thinlto-metadata",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "ThinLTO metadata closure contains only the manifest"
+    },
+    {
+      "id": "btrfs-maintenance-config",
+      "output": "checks.btrfs-maintenance-config",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Btrfs maintenance module configuration"
+    },
+    {
+      "id": "btrfs-maintenance-shell",
+      "output": "checks.btrfs-maintenance-shell",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Btrfs maintenance shell scripts"
+    },
+    {
+      "id": "commander-core-config",
+      "output": "checks.commander-core-config",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Commander Core module configuration and rendering"
+    },
+    {
+      "id": "commander-core-python",
+      "output": "checks.commander-core-python",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Commander Core keeper Python tests and lint"
+    },
+    {
+      "id": "deadnix",
+      "output": "checks.deadnix",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Dead Nix code detector"
+    },
+    {
+      "id": "desktop-evaluation",
+      "output": "checks.desktop-evaluation",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Desktop evaluation assertions by domain"
+    },
+    {
+      "id": "stutter-service-config",
+      "output": "checks.stutter-service-config",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Stutter bounded service identity, default-off, order and state marker"
+    },
+    {
+      "id": "stutter-research-config",
+      "output": "checks.stutter-research-config",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Stutter research options, confinement assertions and rendered controller unit (research branches only)"
+    },
+    {
+      "id": "ephemeral-root-config",
+      "output": "checks.ephemeral-root-config",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Ephemeral root module configuration"
+    },
+    {
+      "id": "ephemeral-root-shell",
+      "output": "checks.ephemeral-root-shell",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Ephemeral root shell scripts"
+    },
+    {
+      "id": "formatting",
+      "output": "checks.formatting",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Nix formatting (treefmt --ci)"
+    },
+    {
+      "id": "gamemode-gpu-profile",
+      "output": "checks.gamemode-gpu-profile",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "GameMode GPU profile helper tests"
+    },
+    {
+      "id": "gpu-policy",
+      "output": "checks.gpu-policy",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "GPU policy YAML and LACT behaviour"
+    },
+    {
+      "id": "integration-evaluation",
+      "output": "checks.integration-evaluation",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Evaluates every integration target derivation without building"
+    },
+    {
+      "id": "local-validation-policy",
+      "output": "checks.local-validation-policy",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Hosted-CI detector, hook and admission tests"
+    },
+    {
+      "id": "maintenance-guard",
+      "output": "checks.maintenance-guard",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Btrfs maintenance guard"
+    },
+    {
+      "id": "markdown-links",
+      "output": "checks.markdown-links",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Local Markdown link check"
+    },
+    {
+      "id": "optimization-runtime-statistics",
+      "output": "checks.optimization-runtime-statistics",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Optimization runtime statistics tests"
+    },
+    {
+      "id": "optimization-schema",
+      "output": "checks.optimization-schema",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Optimization schema checks"
+    },
+    {
+      "id": "ephemeral-root-scripts",
+      "output": "checks.ephemeral-root-scripts",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Ephemeral-root VM driver and probe scripts lint and compile"
+    },
+    {
+      "id": "proton-lab",
+      "output": "checks.proton-lab",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Proton lab unit tests and lint"
+    },
+    {
+      "id": "statix",
+      "output": "checks.statix",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Nix antipattern linter"
+    },
+    {
+      "id": "validation-selection",
+      "output": "checks.validation-selection",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Validation target selection tests"
+    },
+    {
+      "id": "granular-impermanence",
+      "output": "packages.granular-impermanence",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "storage"
+      ],
+      "expected": "pass",
+      "purpose": "Granular per-application persistence in a VM"
+    },
+    {
+      "id": "reset-control",
+      "output": "packages.reset-control",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "storage"
+      ],
+      "expected": "pass",
+      "purpose": "Ephemeral root reset control VM"
+    },
+    {
+      "id": "impermanence-root-safety",
+      "output": "packages.impermanence-root-safety",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "storage"
+      ],
+      "expected": "pass",
+      "purpose": "Root reset safety guards"
+    },
+    {
+      "id": "interrupted-recovery",
+      "output": "packages.interrupted-recovery",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "storage"
+      ],
+      "expected": "pass",
+      "purpose": "Interrupted reset recovery VM"
+    },
+    {
+      "id": "persistent-identity",
+      "output": "packages.persistent-identity",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "storage"
+      ],
+      "expected": "pass",
+      "purpose": "Persistent machine identity across resets"
+    },
+    {
+      "id": "persistent-fallback",
+      "output": "packages.persistent-fallback",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "storage"
+      ],
+      "expected": "pass",
+      "purpose": "Persistent-root fallback boot"
+    },
+    {
+      "id": "blank-disk-reconstruction",
+      "output": "packages.blank-disk-reconstruction",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "storage"
+      ],
+      "expected": "pass",
+      "purpose": "Reconstruction from a blank disk"
+    },
+    {
+      "id": "recovery-iso",
+      "output": "packages.recovery-iso",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "storage"
+      ],
+      "expected": "pass",
+      "purpose": "Recovery ISO build"
+    },
+    {
+      "id": "activation-safety-actions",
+      "output": "packages.activation-safety-actions",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "storage"
+      ],
+      "expected": "pass",
+      "purpose": "Activation-safety action scenarios"
+    },
+    {
+      "id": "boehmgc-compiler-preparation",
+      "output": "packages.boehmgc-compiler-preparation",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "optimization"
+      ],
+      "expected": "pass",
+      "purpose": "Compiler preparation integration"
+    },
+    {
+      "id": "nix-evaluation-gc-consumers",
+      "output": "packages.nix-evaluation-gc-consumers",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "optimization"
+      ],
+      "expected": "pass",
+      "purpose": "Nix evaluation GC consumer closures"
+    },
+    {
+      "id": "workstation-smoke",
+      "output": "packages.workstation-smoke",
+      "kind": "integration",
+      "tier": "integration",
+      "domains": [
+        "workstation"
+      ],
+      "expected": "pass",
+      "purpose": "Workstation VM smoke test"
+    },
+    {
+      "id": "benchmark-appliance-test",
+      "output": "packages.benchmark-appliance-test",
+      "kind": "extra",
+      "tier": "extra",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Benchmark appliance image test",
+      "order": 1
+    },
+    {
+      "id": "immutable-etc-userborn",
+      "output": "packages.immutable-etc-userborn",
+      "kind": "extra",
+      "tier": "extra",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Immutable /etc with userborn model",
+      "order": 2
+    },
+    {
+      "id": "aarch64-binfmt",
+      "output": "packages.aarch64-binfmt",
+      "kind": "extra",
+      "tier": "extra",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "aarch64 binfmt emulation model",
+      "order": 3
+    },
+    {
+      "id": "kexec-diagnostic-test",
+      "output": "packages.kexec-diagnostic-test",
+      "kind": "extra",
+      "tier": "extra",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Kexec diagnostic image test",
+      "order": 4
+    },
+    {
+      "id": "distributed-builds",
+      "output": "packages.distributed-builds",
+      "kind": "extra",
+      "tier": "extra",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Distributed build model",
+      "order": 5
+    },
+    {
+      "id": "stock-contamination-negative",
+      "output": "packages.stock-contamination-negative",
+      "kind": "extra",
+      "tier": "extra",
+      "domains": [],
+      "expected": "expected-failure",
+      "purpose": "Negative proof: forbidden optimization paths are rejected",
+      "order": 6
+    },
+    {
+      "id": "interrupted-recovery-debug",
+      "output": "packages.interrupted-recovery-debug",
+      "kind": "explicit",
+      "tier": "explicit",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Interactive-debug variant of interrupted recovery"
+    },
+    {
+      "id": "optimization-control-identity",
+      "output": "packages.optimization-control-identity",
+      "kind": "explicit",
+      "tier": "explicit",
+      "domains": [],
+      "expected": "fails-on-productive-source",
+      "purpose": "Frozen stock control identity gate: passes only on the protected tag's source and fails on productive sources"
+    },
+    {
+      "id": "benchmark-appliance",
+      "output": "packages.benchmark-appliance",
+      "kind": "image",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Benchmark appliance disk image"
+    },
+    {
+      "id": "diagnostic-kexec",
+      "output": "packages.diagnostic-kexec",
+      "kind": "image",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Diagnostic kexec tree"
+    },
+    {
+      "id": "module-docs",
+      "output": "packages.module-docs",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Generated option reference (on demand)"
+    },
+    {
+      "id": "proton-cachyos",
+      "output": "packages.proton-cachyos",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Proton CachyOS tool"
+    },
+    {
+      "id": "proton-cachyos-v3",
+      "output": "packages.proton-cachyos-v3",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Proton CachyOS x86-64-v3 tool"
+    },
+    {
+      "id": "proton-em",
+      "output": "packages.proton-em",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Proton EM tool"
+    },
+    {
+      "id": "proton-fixture32",
+      "output": "packages.proton-fixture32",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "32-bit Proton fixture"
+    },
+    {
+      "id": "proton-fixture64",
+      "output": "packages.proton-fixture64",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "64-bit Proton fixture"
+    },
+    {
+      "id": "proton-ge",
+      "output": "packages.proton-ge",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Proton GE tool"
+    },
+    {
+      "id": "proton-lab-package",
+      "output": "packages.proton-lab",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Proton lab CLI"
+    },
+    {
+      "id": "silesia-corpus",
+      "output": "packages.silesia-corpus",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Silesia compression corpus"
+    },
+    {
+      "id": "zstd-cpu-target",
+      "output": "packages.zstd-cpu-target",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "zstd CPU-target experiment build"
+    },
+    {
+      "id": "zstd-stock",
+      "output": "packages.zstd-stock",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "zstd stock build"
+    },
+    {
+      "id": "boehmgc-clang-cpu-measurement-build",
+      "output": "packages.boehmgc-clang-cpu-measurement-build",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-clang-cpu-measurement-build"
+    },
+    {
+      "id": "boehmgc-clang-cpu-measurement-candidate",
+      "output": "packages.boehmgc-clang-cpu-measurement-candidate",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-clang-cpu-measurement-candidate"
+    },
+    {
+      "id": "boehmgc-clang-cpu-measurement-spec",
+      "output": "packages.boehmgc-clang-cpu-measurement-spec",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-clang-cpu-measurement-spec"
+    },
+    {
+      "id": "boehmgc-clang-cpu-measurement-stock",
+      "output": "packages.boehmgc-clang-cpu-measurement-stock",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-clang-cpu-measurement-stock"
+    },
+    {
+      "id": "boehmgc-cpu-target",
+      "output": "packages.boehmgc-cpu-target",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-cpu-target"
+    },
+    {
+      "id": "boehmgc-cpu-thinlto-measurement-build",
+      "output": "packages.boehmgc-cpu-thinlto-measurement-build",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-cpu-thinlto-measurement-build"
+    },
+    {
+      "id": "boehmgc-cpu-thinlto-measurement-candidate",
+      "output": "packages.boehmgc-cpu-thinlto-measurement-candidate",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-cpu-thinlto-measurement-candidate"
+    },
+    {
+      "id": "boehmgc-cpu-thinlto-measurement-spec",
+      "output": "packages.boehmgc-cpu-thinlto-measurement-spec",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-cpu-thinlto-measurement-spec"
+    },
+    {
+      "id": "boehmgc-cpu-thinlto-measurement-stock",
+      "output": "packages.boehmgc-cpu-thinlto-measurement-stock",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-cpu-thinlto-measurement-stock"
+    },
+    {
+      "id": "boehmgc-lto-clang-cpu",
+      "output": "packages.boehmgc-lto-clang-cpu",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-lto-clang-cpu"
+    },
+    {
+      "id": "boehmgc-lto-clang-cpu-thinlto",
+      "output": "packages.boehmgc-lto-clang-cpu-thinlto",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-lto-clang-cpu-thinlto"
+    },
+    {
+      "id": "boehmgc-lto-clang-stock",
+      "output": "packages.boehmgc-lto-clang-stock",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-lto-clang-stock"
+    },
+    {
+      "id": "boehmgc-lto-clang-thinlto",
+      "output": "packages.boehmgc-lto-clang-thinlto",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-lto-clang-thinlto"
+    },
+    {
+      "id": "boehmgc-lto-functional",
+      "output": "packages.boehmgc-lto-functional",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-lto-functional"
+    },
+    {
+      "id": "boehmgc-lto-matrix",
+      "output": "packages.boehmgc-lto-matrix",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-lto-matrix"
+    },
+    {
+      "id": "boehmgc-pgo-cpu-instrumented",
+      "output": "packages.boehmgc-pgo-cpu-instrumented",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-pgo-cpu-instrumented"
+    },
+    {
+      "id": "boehmgc-pgo-cpu-profile",
+      "output": "packages.boehmgc-pgo-cpu-profile",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-pgo-cpu-profile"
+    },
+    {
+      "id": "boehmgc-pgo-instrumented",
+      "output": "packages.boehmgc-pgo-instrumented",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-pgo-instrumented"
+    },
+    {
+      "id": "boehmgc-pgo-profile",
+      "output": "packages.boehmgc-pgo-profile",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-pgo-profile"
+    },
+    {
+      "id": "boehmgc-pgo-training",
+      "output": "packages.boehmgc-pgo-training",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-pgo-training"
+    },
+    {
+      "id": "boehmgc-stock",
+      "output": "packages.boehmgc-stock",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-stock"
+    },
+    {
+      "id": "boehmgc-thinlto-measurement-build",
+      "output": "packages.boehmgc-thinlto-measurement-build",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-thinlto-measurement-build"
+    },
+    {
+      "id": "boehmgc-thinlto-measurement-candidate",
+      "output": "packages.boehmgc-thinlto-measurement-candidate",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-thinlto-measurement-candidate"
+    },
+    {
+      "id": "boehmgc-thinlto-measurement-spec",
+      "output": "packages.boehmgc-thinlto-measurement-spec",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-thinlto-measurement-spec"
+    },
+    {
+      "id": "boehmgc-thinlto-measurement-stock",
+      "output": "packages.boehmgc-thinlto-measurement-stock",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-thinlto-measurement-stock"
+    },
+    {
+      "id": "boehmgc-toolchain-bridge-measurement-build",
+      "output": "packages.boehmgc-toolchain-bridge-measurement-build",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-toolchain-bridge-measurement-build"
+    },
+    {
+      "id": "boehmgc-toolchain-bridge-measurement-candidate",
+      "output": "packages.boehmgc-toolchain-bridge-measurement-candidate",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-toolchain-bridge-measurement-candidate"
+    },
+    {
+      "id": "boehmgc-toolchain-bridge-measurement-spec",
+      "output": "packages.boehmgc-toolchain-bridge-measurement-spec",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-toolchain-bridge-measurement-spec"
+    },
+    {
+      "id": "boehmgc-toolchain-bridge-measurement-stock",
+      "output": "packages.boehmgc-toolchain-bridge-measurement-stock",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "boehmgc experiment output boehmgc-toolchain-bridge-measurement-stock"
+    },
+    {
+      "id": "nix-evaluation-build-provenance",
+      "output": "packages.nix-evaluation-build-provenance",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "nix-evaluation experiment output nix-evaluation-build-provenance"
+    },
+    {
+      "id": "nix-evaluation-candidate",
+      "output": "packages.nix-evaluation-candidate",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "nix-evaluation experiment output nix-evaluation-candidate"
+    },
+    {
+      "id": "nix-evaluation-corpus",
+      "output": "packages.nix-evaluation-corpus",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "nix-evaluation experiment output nix-evaluation-corpus"
+    },
+    {
+      "id": "nix-evaluation-spec",
+      "output": "packages.nix-evaluation-spec",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "nix-evaluation experiment output nix-evaluation-spec"
+    },
+    {
+      "id": "nix-evaluation-stock",
+      "output": "packages.nix-evaluation-stock",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "nix-evaluation experiment output nix-evaluation-stock"
+    },
+    {
+      "id": "optimization-build-provenance",
+      "output": "packages.optimization-build-provenance",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "optimization framework output optimization-build-provenance"
+    },
+    {
+      "id": "optimization-nix-evaluation-runner",
+      "output": "packages.optimization-nix-evaluation-runner",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "optimization framework output optimization-nix-evaluation-runner"
+    },
+    {
+      "id": "optimization-spec",
+      "output": "packages.optimization-spec",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "optimization framework output optimization-spec"
+    },
+    {
+      "id": "optimization-zstd-runner",
+      "output": "packages.optimization-zstd-runner",
+      "kind": "package",
+      "tier": "none",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "optimization framework output optimization-zstd-runner"
+    },
+    {
+      "id": "entry-point-isolation",
+      "output": "checks.entry-point-isolation",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Packaged validator and proton-lab entry points ignore same-named modules in the working directory"
+    },
+    {
+      "id": "validation-catalogue-integrity",
+      "output": "checks.validation-catalogue-integrity",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Catalogue and flake outputs agree (VAL001)"
+    },
+    {
+      "id": "architecture-boundaries",
+      "output": "checks.architecture-boundaries",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "ARCH001 forbidden static dependency, missing or escaping path"
+    },
+    {
+      "id": "architecture-cycles",
+      "output": "checks.architecture-cycles",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "ARCH002 structural import cycles"
+    },
+    {
+      "id": "architecture-ownership",
+      "output": "checks.architecture-ownership",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "ARCH003 host identities and policy in reusable code"
+    },
+    {
+      "id": "architecture-optimization-isolation",
+      "output": "checks.architecture-optimization-isolation",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "ARCH004 productive dependence on optimization"
+    },
+    {
+      "id": "architecture-test-isolation",
+      "output": "checks.architecture-test-isolation",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "ARCH005 production importing tests; VM credential and device isolation"
+    },
+    {
+      "id": "repository-hygiene",
+      "output": "checks.repository-hygiene",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "REPO001 committed caches, results, secrets, receipts and scratch files"
+    },
+    {
+      "id": "module-contracts",
+      "output": "checks.module-contracts",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "NIX001 typed and described module options"
+    },
+    {
+      "id": "architecture-fixtures",
+      "output": "checks.architecture-fixtures",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Architecture rule fixtures, lint and format"
+    },
+    {
+      "id": "repo-discovery",
+      "output": "checks.repo-discovery",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "scripts/repo discovery fixtures, lint and shellcheck"
+    }
+  ]
+}

@@ -41,6 +41,10 @@ and reject overlapping maintenance or changed policy/identity. The runner observ
 workstation state by default. Prepare maintenance explicitly outside the runner,
 without interrupting active jobs, and restore timers afterward. Pilot
 observations determine bounded sample counts and remain outside final estimates.
+
+The Nix-evaluation runner records the SHA-256 of its CLI and of every module it executes, and
+verification requires that exact set. Evidence recorded by an earlier runner layout is refused;
+verify it with the runner from the Git revision that produced it, never by editing the active tree.
 Report variance, standard deviation, paired effects, confidence intervals and an
 explicit effect threshold; a higher candidate mean alone proves no improvement.
 Missing evidence or uncertain effects remain inconclusive. Qualification runs
@@ -81,7 +85,8 @@ considering BOLT.
 [CPU-targeted PGO](../optimization/results/boehmgc-cpu-pgo-v1/) comparisons
 established improvements at the predefined 1% practical threshold; their 95%
 paired bootstrap intervals lie entirely above 1% for wall and CPU time.
-This is a decision only. A future BOLT implementation needs its own bounded
+This is a decision only. BOLT outputs would be new immutable derivations; existing store outputs
+are never modified. A future BOLT implementation needs its own bounded
 experiment and admission evidence; no BOLT candidate is implemented or adopted
 by these result publications.
 

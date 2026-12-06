@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "domains": [
+    {
+      "name": "cpu-cooling",
+      "summary": "Physical CPU power limits and fan/pump control",
+      "entry": "hosts/desktop/default.nix",
+      "owner": ["modules/hardware/intel-package-power", "modules/hardware/commander-core"],
+      "interface": "hardware.intelPackagePower, hardware.commanderCore",
+      "checks": ["commander-core-config", "commander-core-python"],
+      "tests": ["tests/hardware/"],
+      "docs": []
+    },
+    {
+      "name": "gpu",
+      "summary": "GPU profile policy, LACT restore and GameMode switching",
+      "entry": "hosts/desktop/gpu-policy.nix",
+      "owner": ["modules/hardware/lact-policy", "modules/gaming/default.nix", "packages/gamemode-gpu-profile", "packages/lact"],
+      "interface": "hardware.lactPolicy, programs.gamemode.gpuProfile",
+      "checks": ["gpu-policy", "gamemode-gpu-profile", "desktop-evaluation"],
+      "tests": ["tests/workstation/gpu-policy/"],
+      "docs": ["docs/gpu-management.md"]
+    },
+    {
+      "name": "retained-state",
+      "summary": "What survives the root reset: system and home allow-lists, caches",
+      "entry": "hosts/desktop/persistence.nix",
+      "owner": ["home/p2949/persistence/default.nix", "home/p2949/persistence/ephemeral-directories.nix", "home/p2949/persistence/ephemeral-files.nix", "modules/storage/ephemeral-application-state/default.nix"],
+      "interface": "workstation.ephemeralApplicationState",
+      "checks": ["desktop-evaluation", "granular-impermanence"],
+      "tests": ["tests/storage/ephemeral-root/"],
+      "docs": ["docs/persistence-contract.md", "docs/ephemeral-state-audit.md"]
+    },
+    {
+      "name": "root-reset",
+      "summary": "Ephemeral Btrfs root, reset control and persistent fallback",
+      "entry": "hosts/desktop/ephemeral-root.nix",
+      "owner": ["modules/storage/ephemeral-btrfs-root/default.nix", "hosts/desktop/disko.nix"],
+      "interface": "boot.ephemeralBtrfsRoot",
+      "checks": ["ephemeral-root-config", "ephemeral-root-shell", "reset-control", "persistent-fallback"],
+      "tests": ["tests/storage/ephemeral-root/"],
+      "docs": ["docs/impermanence.md"]
+    },
+    {
+      "name": "compositor",
+      "summary": "Hyprland session and desktop applications (Home Manager)",
+      "entry": "home/p2949/desktop/hyprland.nix",
+      "owner": ["home/p2949/desktop", "modules/desktop"],
+      "interface": "wayland.windowManager.hyprland",
+      "checks": ["desktop-evaluation", "workstation-smoke"],
+      "docs": []
+    },
+    {
+      "name": "stutter",
+      "summary": "Stutter bounded service instance, reusable module and validation runner contract",
+      "entry": "hosts/desktop/stutter/default.nix",
+      "owner": ["modules/workstation/stutter/default.nix", "hosts/desktop/stutter/validation.nix"],
+      "interface": "services.stutterBounded",
+      "checks": ["stutter-service-config", "stutter-research-config", "desktop-evaluation"],
+      "tests": ["tests/workstation/stutter/", "tests/workstation/evaluation/stutter.nix"],
+      "docs": ["docs/stutter.md"]
+    },
+    {
+      "name": "proton",
+      "summary": "Four Proton compatibility tools, Mesa backport, fixtures and the lab CLI",
+      "entry": "packages/proton/default.nix",
+      "owner": ["packages/proton", "packages/mesa"],
+      "interface": "packages proton-*, proton-lab",
+      "checks": ["proton-lab"],
+      "tests": ["tests/packages/proton/"],
+      "docs": ["docs/proton.md"]
+    },
+    {
+      "name": "optimization",
+      "summary": "Isolated experiments, frozen control and provenance",
+      "entry": "optimization/default.nix",
+      "owner": ["optimization/experiments", "optimization/control", "optimization/provenance"],
+      "interface": "packages optimization-*, boehmgc-*, nix-evaluation-*",
+      "checks": ["optimization-schema", "optimization-runtime-statistics", "boehmgc-compiler-preparation"],
+      "docs": ["docs/optimization.md", "docs/stock-control.md"]
+    },
+    {
+      "name": "validation",
+      "summary": "Local exact-source validation, catalogue and architecture rules",
+      "entry": "scripts/validate",
+      "owner": ["scripts/validation", "scripts/validation/catalogue.json", "scripts/repository"],
+      "interface": "scripts/validate fast|affected|full|all",
+      "checks": ["local-validation-policy", "validation-selection", "validation-catalogue-integrity"],
+      "tests": ["tests/validation/", "tests/architecture/"],
+      "docs": ["docs/local-validation.md"]
+    },
+    {
+      "name": "recovery",
+      "summary": "Recovery ISO, blank-disk reconstruction and backup procedures",
+      "entry": "images/recovery.nix",
+      "owner": ["images/recovery.nix", "tests/storage/ephemeral-root/reconstruction.nix"],
+      "interface": "packages recovery-iso",
+      "checks": ["recovery-iso", "blank-disk-reconstruction"],
+      "docs": ["docs/reconstruction.md", "docs/backup-restore.md"]
+    }
+  ]
+}

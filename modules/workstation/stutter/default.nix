@@ -30,42 +30,23 @@ let
   configDir = "/etc/stutter";
   # Immutable and exact: names the pinned binary by store path, so it is only built and registered
   # for a configuration that explicitly enables live launch.
-  dispatcher = pkgs.callPackage ../../packages/proton/dispatcher.nix { } {
+  dispatcher = pkgs.callPackage ../../../packages/proton/dispatcher.nix { } {
     stutterBinary = "${binary}";
     studyDir = cfg.research.studyDir;
   };
-  render =
-    name:
-    let
-      template = builtins.readFile "${upstream}/${name}";
-      withResearch =
-        if cfg.research.enable && name == "stutter-autotune-bounded@.service" then
-          builtins.replaceStrings
-            [ "ProtectHome=read-only" ]
-            [
-              "ProtectHome=read-only\nReadWritePaths=${builtins.toJSON cfg.research.studyDir}\nEnvironment=RUST_LOG=warn\nEnvironment=STUTTER_JOURNALCTL=${config.systemd.package}/bin/journalctl"
-            ]
-            template
-        else
-          template;
-    in
-    builtins.replaceStrings
-      [ "@BINARY@" "@SYSTEMCTL@" "@CONFIG_DIR@" ]
-      [ "${binary}" "${config.systemd.package}/bin/systemctl" configDir ]
-      withResearch;
-  campaignDir = "/var/lib/stutter/autotune-${cfg.user}/research-campaign";
-  socketDir = "/run/stutter-autotune-${cfg.user}";
-  absoluteSafe =
-    path:
-    builtins.match "/[A-Za-z0-9_+./-]+" path != null
-    && !(lib.hasInfix "//" path)
-    && !(lib.hasInfix "/../" "${path}/")
-    && !(lib.hasInfix "/./" "${path}/");
-  overlaps =
-    left: right:
-    left == right
-    || lib.hasPrefix "${lib.removeSuffix "/" left}/" right
-    || lib.hasPrefix "${lib.removeSuffix "/" right}/" left;
+  rendered = import ./render.nix {
+    inherit lib cfg;
+    upstream = "${upstream}";
+    binary = "${binary}";
+    systemctl = "${config.systemd.package}/bin/systemctl";
+    journalctl = "${config.systemd.package}/bin/journalctl";
+    inherit configDir;
+  };
+  inherit (rendered)
+    campaignDir
+    absoluteSafe
+    overlaps
+    ;
 in
 {
   options.services.stutterBounded = {
@@ -144,31 +125,12 @@ in
 
     # The product's own unit templates, rendered with the immutable binary, never reimplemented here.
     systemd.units."stutter-privileged-worker@.service".text =
-      render "stutter-privileged-worker@.service";
-    systemd.units."stutter-autotune-bounded@.service".text = render "stutter-autotune-bounded@.service";
+      rendered.unit "stutter-privileged-worker@.service";
+    systemd.units."stutter-autotune-bounded@.service".text =
+      rendered.unit "stutter-autotune-bounded@.service";
 
     # Administrator configuration, the same file `stutter service install` would create.
-    environment.etc."stutter/autotune-bounded-${cfg.user}.toml".text = ''
-      [autotune]
-      worker_only_mutation = true
-      manage_privileged_worker = false
-      privileged_worker_socket = "/run/stutter-worker-${cfg.user}/worker.sock"
-    ''
-    + lib.optionalString cfg.research.enable ''
-      research_socket_dir = ${builtins.toJSON socketDir}
-      research_campaign_dir = ${builtins.toJSON campaignDir}
-      research_study_dir = ${builtins.toJSON cfg.research.studyDir}
-      research_steamapps_dir = ${builtins.toJSON cfg.research.steamappsDir}
-      research_proton_manifest = ${builtins.toJSON cfg.research.protonManifest}
-    ''
-    + lib.optionalString (cfg.research.enable && cfg.research.liveLaunch) ''
-      research_live_launch = true
-    ''
-    # The funnel is a separate, default-off switch beside live launch; without it every campaign runs
-    # the flat schedule exactly as before.
-    + lib.optionalString (cfg.research.enable && cfg.research.liveLaunch && cfg.research.childFunnel) ''
-      research_child_funnel = true
-    '';
+    environment.etc."stutter/autotune-bounded-${cfg.user}.toml".text = rendered.config;
 
     systemd.tmpfiles.rules = lib.optional cfg.research.enable "d ${campaignDir} 0700 ${cfg.user} users -";
 

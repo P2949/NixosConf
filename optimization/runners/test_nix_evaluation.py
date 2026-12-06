@@ -9,6 +9,9 @@ import unittest
 from unittest.mock import patch
 
 import nix_evaluation as runner
+import nix_evaluation_identity as identity
+import nix_evaluation_run as run_module
+import nix_evaluation_verify as verify_module
 import test_runtime
 
 
@@ -323,12 +326,16 @@ class EvaluationEvidenceTests(unittest.TestCase):
             return metrics
 
         with (
-            patch.object(runner, "command", command),
-            patch.object(runner, "validate_libraries", return_value=libraries),
-            patch.object(runner, "validate_corpus", return_value=identity),
-            patch.object(runner, "execute_observation", execute),
+            patch.object(run_module, "command", command),
+            patch.object(run_module, "validate_libraries", return_value=libraries),
+            patch.object(run_module, "validate_corpus", return_value=identity),
+            patch.object(run_module, "execute_observation", execute),
+            patch.object(verify_module, "validate_libraries", return_value=libraries),
+            patch.object(verify_module, "validate_corpus", return_value=identity),
             patch.object(
-                runner.runtime, "capture", side_effect=lambda: copy.deepcopy(snapshot)
+                run_module.runtime,
+                "capture",
+                side_effect=lambda: copy.deepcopy(snapshot),
             ),
         ):
             runner.run(spec_path, build_path, output, repo)
@@ -430,6 +437,62 @@ class EvaluationEvidenceTests(unittest.TestCase):
             self.reindex(output, ["execution.json"])
             with self.assertRaisesRegex(ValueError, "support module identity"):
                 runner.verify(output)
+
+    def tamper(self, output, edit):
+        path = output / "execution.json"
+        value = json.loads(path.read_text())
+        edit(value["runner"])
+        path.write_text(json.dumps(value))
+        self.reindex(output, ["execution.json"])
+
+    def test_every_executed_module_and_the_cli_are_bound(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            self.experiment(Path(directory)) as output,
+        ):
+            recorded = json.loads((output / "execution.json").read_text())["runner"]
+            expected = {"runtime", "statistics", *identity.SPLIT_MODULES}
+            self.assertEqual(set(recorded["supportModules"]), expected)
+            self.assertEqual(Path(recorded["path"]).name, "nix_evaluation.py")
+
+    def test_tampering_with_any_recorded_module_hash_is_rejected(self):
+        for key in ["runtime", "statistics", *identity.SPLIT_MODULES]:
+            with (
+                self.subTest(module=key),
+                tempfile.TemporaryDirectory() as directory,
+                self.experiment(Path(directory)) as output,
+            ):
+                self.tamper(
+                    output,
+                    lambda r, key=key: r["supportModules"][key].update(
+                        sha256="changed"
+                    ),
+                )
+                with self.assertRaisesRegex(ValueError, "support module identity"):
+                    runner.verify(output)
+
+    def test_cli_hash_tampering_is_rejected(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            self.experiment(Path(directory)) as output,
+        ):
+            self.tamper(output, lambda r: r.update(sha256="changed"))
+            with self.assertRaisesRegex(ValueError, "recorded runner version"):
+                runner.verify(output)
+
+    def test_self_declared_module_subsets_and_extras_are_rejected(self):
+        for edit in (
+            lambda r: r["supportModules"].pop("nixEvaluationRun"),
+            lambda r: r["supportModules"].update(extra={"path": "x", "sha256": "y"}),
+            lambda r: r.update(supportModules={}),
+        ):
+            with (
+                tempfile.TemporaryDirectory() as directory,
+                self.experiment(Path(directory)) as output,
+            ):
+                self.tamper(output, edit)
+                with self.assertRaisesRegex(ValueError, "runner layout differs"):
+                    runner.verify(output)
 
 
 if __name__ == "__main__":

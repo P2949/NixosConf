@@ -1,0 +1,11 @@
+#!/bin/sh
+# Read-only repository discovery; see `scripts/repo --help`. Uses Python from PATH (dev shell) or,
+# failing that, the locked nixpkgs. No network, builds or receipts.
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+export PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$root/scripts"
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 -P -m repository.run "$@"
+fi
+exec nix shell --no-write-lock-file --inputs-from "$root" nixpkgs#python3 --command python3 -P -m repository.run "$@"
