@@ -6,6 +6,7 @@ import sys
 
 CATALOGUE = Path(__file__).with_name("catalogue.json")
 TIERS = {"fast", "integration", "extra", "explicit", "none"}
+EXPECTED = {"pass", "expected-failure", "fails-on-productive-source"}
 
 
 def load_catalogue(path=CATALOGUE):
@@ -17,6 +18,8 @@ def load_catalogue(path=CATALOGUE):
     for target in data["targets"]:
         if target["tier"] not in TIERS:
             raise ValueError("unknown tier: " + target["tier"])
+        if target.get("expected", "pass") not in EXPECTED:
+            raise ValueError("unknown expected outcome: " + target["id"])
         if target["id"] in seen_ids or target["output"] in seen_outputs:
             raise ValueError("duplicate catalogue target: " + target["id"])
         seen_ids.add(target["id"])

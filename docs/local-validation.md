@@ -69,7 +69,8 @@ Explicit tools such as the interactive recovery VM and the control-identity gate
 tier `explicit` and never run by the ordinary modes.
 The control-identity gate passes only on the frozen source (lock hash, nixpkgs revision and exact
 system closures from `optimization/control/stock.nix`); productive branches whose lock has moved
-fail it by design. What stays checkable everywhere is the record itself: `scripts/repo doctor`
+fail it by design; its catalogue `expected` value is `fails-on-productive-source`
+(the loader accepts only `pass`, `expected-failure` and that value). What stays checkable everywhere is the record itself: `scripts/repo doctor`
 (`control:frozen-tag`) verifies `stock.nix` against its protected tag (tag object, tree, revision and
 lock hash) and the record is never edited to follow productive sources.
 
