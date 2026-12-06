@@ -107,6 +107,33 @@ class DiscoveryTests(RepoFixture):
         self.assertTrue(page["truncated"])
         self.assertEqual(page["returned"], 1)
 
+    def test_python_imports_resolve_relative_from_imports_and_aliases(self):
+        for name in ("output", "receipts", "selection", "policy"):
+            self.write(f"tools/pkg/{name}.py", "")
+        self.write("tools/pkg/__init__.py", "")
+        self.write(
+            "tools/pkg/runner.py",
+            "from . import output, receipts\n"
+            "from . import selection as selector\n"
+            "from .policy import check\n"
+            "import pkg.output as absolute\n",
+        )
+        self.git("add", ".")
+        rows = json.loads(
+            self.repo("imports", "tools/pkg/runner.py", "--json").stdout
+        )["data"]["edges"]
+        targets = {row["path"] for row in rows}
+        self.assertTrue(
+            {
+                "tools/pkg/output.py",
+                "tools/pkg/receipts.py",
+                "tools/pkg/selection.py",
+                "tools/pkg/policy.py",
+            }
+            <= targets,
+            sorted(targets),
+        )
+
     def test_imports_forward_and_reverse_resolve_directory_defaults(self):
         forward = self.repo("imports", "hosts/desktop/stutter").stdout
         self.assertIn("modules/workstation/stutter/default.nix:1", forward)
