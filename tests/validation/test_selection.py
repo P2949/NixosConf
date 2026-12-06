@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from validation import selection as ci  # noqa: E402
@@ -212,6 +213,75 @@ class CatalogueTests(unittest.TestCase):
         for mutate in (tier, duplicate_id, duplicate_output, schema, expected):
             with self.subTest(mutate=mutate.__name__), self.assertRaises(ValueError):
                 ci.load_catalogue(self.write(mutate))
+
+    def test_unreachable_or_misclassified_targets_are_rejected(self):
+        def by_id(d, name):
+            return next(t for t in d["targets"] if t["id"] == name)
+
+        def unknown_domain(d):
+            by_id(d, "workstation-smoke")["domains"] = ["laptop"]
+
+        def integration_without_domain(d):
+            by_id(d, "workstation-smoke")["domains"] = []
+
+        def domain_on_a_check(d):
+            by_id(d, "validation-catalogue-integrity")["domains"] = ["storage"]
+
+        def integration_tier_for_a_package(d):
+            by_id(d, "workstation-smoke")["kind"] = "package"
+
+        def extra_without_order(d):
+            del by_id(d, "aarch64-binfmt")["order"]
+
+        def duplicate_extra_order(d):
+            by_id(d, "aarch64-binfmt")["order"] = 1
+
+        def order_gap(d):
+            by_id(d, "stock-contamination-negative")["order"] = 9
+
+        def order_on_a_non_extra(d):
+            by_id(d, "workstation-smoke")["order"] = 1
+
+        def expected_failure_outside_extra(d):
+            by_id(d, "workstation-smoke")["expected"] = "expected-failure"
+
+        def productive_failure_outside_explicit(d):
+            by_id(d, "workstation-smoke")["expected"] = "fails-on-productive-source"
+
+        def output_prefix_mismatch(d):
+            by_id(d, "workstation-smoke")["output"] = "checks.workstation-smoke"
+
+        for mutate in (
+            unknown_domain,
+            integration_without_domain,
+            domain_on_a_check,
+            integration_tier_for_a_package,
+            extra_without_order,
+            duplicate_extra_order,
+            order_gap,
+            order_on_a_non_extra,
+            expected_failure_outside_extra,
+            productive_failure_outside_explicit,
+            output_prefix_mismatch,
+        ):
+            with self.subTest(mutate=mutate.__name__), self.assertRaises(ValueError):
+                ci.load_catalogue(self.write(mutate))
+
+    def test_affected_workstation_selection_uses_the_declared_target_set(self):
+        self.assertEqual(
+            ci.select(["home/p2949/x.nix"], "affected")["targets"],
+            sorted(ci.WORKSTATION),
+        )
+        with mock.patch.object(ci, "WORKSTATION", {"workstation-smoke", "new-target"}):
+            targets = ci.select(["home/p2949/x.nix"], "affected")["targets"]
+        self.assertIn("new-target", targets)
+
+    def test_full_runs_every_declared_integration_target(self):
+        data = ci.load_catalogue()
+        declared = {t["id"] for t in data["targets"] if t["tier"] == "integration"}
+        self.assertEqual(set(ci.select([], "full")["targets"]), declared)
+        extras = [t["id"] for t in data["targets"] if t["tier"] == "extra"]
+        self.assertEqual(sorted(ci.EXTRA), sorted(extras))
 
     def test_shipped_catalogue_is_valid_and_complete_per_kind(self):
         data = ci.load_catalogue()

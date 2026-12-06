@@ -48,6 +48,33 @@ class OutputUnitTests(unittest.TestCase):
         evidence.feed("-fixture\n")
         self.assertTrue(evidence.fixture)
 
+    def test_fixture_name_cut_off_by_a_chunk_end_is_not_complete(self):
+        evidence = output.Evidence()
+        name = "/nix/store/" + "c" * 32 + "-nixos-opt-pgo-fixture"
+        evidence.feed(output.NEGATIVE_MARKER + "\n" + name)
+        evidence.feed("-different-name\n")
+        evidence.close()
+        self.assertTrue(evidence.marker)
+        self.assertFalse(evidence.fixture)
+
+    def test_fixture_name_is_complete_at_a_delimiter_or_the_end_of_the_stream(self):
+        name = "/nix/store/" + "d" * 32 + "-nixos-opt-pgo-fixture"
+        delimited = output.Evidence()
+        delimited.feed(name)
+        delimited.feed("\n")
+        self.assertTrue(delimited.fixture)
+        ended = output.Evidence()
+        ended.feed(name)
+        self.assertFalse(ended.fixture)
+        ended.close()
+        self.assertTrue(ended.fixture)
+
+    def test_recorder_closes_the_evidence_stream(self):
+        name = "/nix/store/" + "e" * 32 + "-nixos-opt-pgo-fixture"
+        recorder = output.StageRecorder("s", Path("/log"), verbose=False, evidence=True)
+        recorder.consume(io.StringIO(output.NEGATIVE_MARKER + "\n" + name), io.StringIO())
+        self.assertTrue(recorder.evidence.fixture)
+
 
 class RunnerOutputTests(ValidationFixture):
     def test_default_output_is_concise_and_verbose_streams(self):
@@ -85,6 +112,21 @@ class RunnerOutputTests(ValidationFixture):
             result = self.validate("full", ok=False)
         self.assertIn("already running", result.stderr + result.stdout)
         self.assertFalse(self.receipt("full").exists())
+
+    def test_admission_fails_closed_while_a_qualification_holds_the_lock(self):
+        self.validate("full")
+        self.validate("require-receipt", "full", self.sha)
+        lock_dir = self.root / ".git/local-validation/locks"
+        with (lock_dir / f"{self.sha}-full.lock").open("w") as handle:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            blocked = self.validate("require-receipt", "full", self.sha, ok=False)
+            self.assertTrue(self.receipt("full").exists())
+        self.assertIn("in progress", blocked.stderr + blocked.stdout)
+        self.validate("require-receipt", "full", self.sha)
+
+    def test_qualification_verifies_its_own_receipt_while_holding_the_lock(self):
+        result = self.validate("full")
+        self.assertIn("PASS receipt", result.stdout)
 
     def test_termination_stops_the_owned_stage_and_leaves_no_receipt(self):
         self.env["SLEEP_STAGE"] = "60"

@@ -107,6 +107,33 @@ class DiscoveryTests(RepoFixture):
         self.assertTrue(page["truncated"])
         self.assertEqual(page["returned"], 1)
 
+    def test_python_imports_resolve_relative_from_imports_and_aliases(self):
+        for name in ("output", "receipts", "selection", "policy"):
+            self.write(f"tools/pkg/{name}.py", "")
+        self.write("tools/pkg/__init__.py", "")
+        self.write(
+            "tools/pkg/runner.py",
+            "from . import output, receipts\n"
+            "from . import selection as selector\n"
+            "from .policy import check\n"
+            "import pkg.output as absolute\n",
+        )
+        self.git("add", ".")
+        rows = json.loads(
+            self.repo("imports", "tools/pkg/runner.py", "--json").stdout
+        )["data"]["edges"]
+        targets = {row["path"] for row in rows}
+        self.assertTrue(
+            {
+                "tools/pkg/output.py",
+                "tools/pkg/receipts.py",
+                "tools/pkg/selection.py",
+                "tools/pkg/policy.py",
+            }
+            <= targets,
+            sorted(targets),
+        )
+
     def test_imports_forward_and_reverse_resolve_directory_defaults(self):
         forward = self.repo("imports", "hosts/desktop/stutter").stdout
         self.assertIn("modules/workstation/stutter/default.nix:1", forward)
@@ -221,6 +248,26 @@ class FrozenControlTests(RepoFixture):
         ok, detail = self.check()
         self.assertTrue(ok)
         self.assertIn("not present locally", detail)
+
+
+class EntryPointIsolationTests(unittest.TestCase):
+    """A checkout-local module must never shadow the implementation `scripts/repo` pins."""
+
+    def test_working_directory_modules_do_not_shadow_the_repository_package(self):
+        with tempfile.TemporaryDirectory() as temp:
+            shadow = Path(temp) / "repository"
+            shadow.mkdir()
+            (shadow / "__init__.py").write_text("")
+            (shadow / "run.py").write_text("print('SHADOWED')\n")
+            result = subprocess.run(
+                [str(ROOT / "scripts" / "repo"), "--help"],
+                cwd=temp,
+                env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"),
+                capture_output=True,
+                text=True,
+            )
+        self.assertNotIn("SHADOWED", result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

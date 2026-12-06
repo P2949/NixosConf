@@ -43,6 +43,36 @@ def source_files(root):
     return sorted(found)
 
 
+def all_paths(root):
+    """Every path name a packaged or checked-out source tree carries, for the hygiene check.
+
+    Unlike source_files this skips nothing but `.git`: prohibited caches and build-result links
+    must stay visible even where discovery ignores them. Symlinks are listed, never followed.
+    """
+    root = Path(root)
+    if (root / ".git").exists():
+        raw = subprocess.check_output(
+            [
+                "git",
+                "-C",
+                str(root),
+                "ls-files",
+                "-z",
+                "--cached",
+                "--others",
+                "--exclude-standard",
+            ]
+        )
+        return sorted({n for n in raw.decode().split("\0") if n})
+    found = []
+    for directory, dirs, files in os.walk(root, followlinks=False):
+        dirs[:] = sorted(d for d in dirs if d != ".git")
+        base = Path(directory)
+        for name in files + [d for d in dirs if (base / d).is_symlink()]:
+            found.append((base / name).relative_to(root).as_posix())
+    return sorted(found)
+
+
 def inside(root, path):
     try:
         return Path(os.path.realpath(path)).is_relative_to(os.path.realpath(root))

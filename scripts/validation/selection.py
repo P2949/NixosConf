@@ -9,8 +9,49 @@ TIERS = {"fast", "integration", "extra", "explicit", "none"}
 EXPECTED = {"pass", "expected-failure", "fails-on-productive-source"}
 
 
+# Every target must be reachable through the mode its tier promises, so the catalogue pins which
+# kind sits in which tier, which domains an integration target may declare, and which expectation
+# classes a tier supports.
+KIND_TIER = {
+    "check": "fast",
+    "integration": "integration",
+    "extra": "extra",
+    "explicit": "explicit",
+    "package": "none",
+    "image": "none",
+}
+DOMAINS = {"storage", "optimization", "workstation"}
+EXPECTED_BY_TIER = {
+    "expected-failure": {"extra"},
+    "fails-on-productive-source": {"explicit"},
+}
+
+
+def check_target(target):
+    """Reject a target that no qualification mode would execute or whose class is unsupported."""
+    name = target["id"]
+    if KIND_TIER.get(target["kind"]) != target["tier"]:
+        raise ValueError(f"kind {target['kind']} cannot be in tier {target['tier']}: {name}")
+    prefix = "checks." if target["kind"] == "check" else "packages."
+    if not target["output"].startswith(prefix) or target["output"] == prefix:
+        raise ValueError(f"output must be {prefix}NAME for a {target['kind']}: {name}")
+    domains = target["domains"]
+    if target["tier"] == "integration":
+        if not domains or not set(domains) <= DOMAINS:
+            raise ValueError(f"integration target needs known domains {sorted(DOMAINS)}: {name}")
+    elif domains:
+        raise ValueError(f"only integration targets declare domains: {name}")
+    expected = target.get("expected", "pass")
+    if expected not in EXPECTED:
+        raise ValueError("unknown expected outcome: " + name)
+    if expected != "pass" and target["tier"] not in EXPECTED_BY_TIER[expected]:
+        raise ValueError(f"expected {expected} is unsupported in tier {target['tier']}: {name}")
+    if "order" in target and target["tier"] != "extra":
+        raise ValueError(f"only extra stages are ordered: {name}")
+
+
 def load_catalogue(path=CATALOGUE):
-    """Load the catalogue and reject unknown tiers, duplicate ids and duplicate outputs."""
+    """Load the catalogue, rejecting unknown tiers, duplicates and unreachable or misclassified targets."""
     data = json.loads(Path(path).read_text())
     if data.get("schemaVersion") != 1:
         raise ValueError("unsupported catalogue schema")
@@ -18,12 +59,16 @@ def load_catalogue(path=CATALOGUE):
     for target in data["targets"]:
         if target["tier"] not in TIERS:
             raise ValueError("unknown tier: " + target["tier"])
-        if target.get("expected", "pass") not in EXPECTED:
-            raise ValueError("unknown expected outcome: " + target["id"])
         if target["id"] in seen_ids or target["output"] in seen_outputs:
             raise ValueError("duplicate catalogue target: " + target["id"])
         seen_ids.add(target["id"])
         seen_outputs.add(target["output"])
+        check_target(target)
+    orders = [t.get("order") for t in data["targets"] if t["tier"] == "extra"]
+    if any(type(o) is not int for o in orders) or sorted(orders) != list(
+        range(1, len(orders) + 1)
+    ):
+        raise ValueError("extra stages need unique consecutive integer orders from 1")
     return data
 
 
@@ -39,6 +84,7 @@ _CATALOGUE = load_catalogue()
 STORAGE = domain("storage", _CATALOGUE)
 OPTIMIZATION = domain("optimization", _CATALOGUE)
 WORKSTATION = domain("workstation", _CATALOGUE)
+INTEGRATION = {t["id"] for t in _CATALOGUE["targets"] if t["tier"] == "integration"}
 EXTRA = [
     t["id"]
     for t in sorted(_CATALOGUE["targets"], key=lambda t: t.get("order", 0))
@@ -188,12 +234,12 @@ def select(paths, mode):
         if result["storage"]:
             targets.update(STORAGE)
         if result["workstation"]:
-            targets.add("workstation-smoke")
+            targets.update(WORKSTATION)
         if result["optimization"]:
             targets.update(OPTIMIZATION)
         desktop = desktop or result["desktop"]
     if mode == "full":
-        targets.update(STORAGE | OPTIMIZATION | WORKSTATION)
+        targets.update(INTEGRATION)
     return {
         "targets": sorted(targets),
         "integration": bool(targets),

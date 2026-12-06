@@ -2,7 +2,9 @@
 
 import copy
 import json
+import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -218,6 +220,45 @@ class HygieneAndContractTests(unittest.TestCase):
                 "tools/x.pyc",
             ],
         )
+
+    def prohibited_tree(self, git):
+        """A tree with a cache directory and an external build-result link, packaged or in Git."""
+        directory = Path(tempfile.mkdtemp())
+        (directory / "pkg/__pycache__").mkdir(parents=True)
+        (directory / "pkg/__pycache__/fixture").write_text("")
+        (directory / "pkg/ok.py").write_text("")
+        os.symlink("/nonexistent/outside-the-root", directory / "result")
+        if git:
+            env = dict(
+                os.environ,
+                GIT_CONFIG_NOSYSTEM="1",
+                GIT_CONFIG_GLOBAL=os.devnull,
+                GIT_AUTHOR_NAME="T",
+                GIT_AUTHOR_EMAIL="t@example.invalid",
+                GIT_COMMITTER_NAME="T",
+                GIT_COMMITTER_EMAIL="t@example.invalid",
+            )
+            for command in (
+                ["init", "-q"],
+                ["add", "-A", "-f"],
+                ["commit", "-q", "-m", "x"],
+            ):
+                subprocess.run(["git", "-C", str(directory), *command], check=True, env=env)
+        config = copy.deepcopy(BASE_RULES)
+        config["exceptions"] = []
+        config["unresolvedBaseline"] = []
+        return rules.Repository(directory, config)
+
+    def test_hygiene_sees_caches_and_result_links_in_git_and_packaged_trees(self):
+        for git in (True, False):
+            with self.subTest(git=git):
+                repo = self.prohibited_tree(git)
+                self.assertEqual(
+                    sorted(f.path for f in rules.hygiene(repo)),
+                    ["pkg/__pycache__/fixture", "result"],
+                )
+                # Discovery never follows an external link; only hygiene must still see its name.
+                self.assertNotIn("result", repo.files)
 
     def test_options_need_type_and_description(self):
         bad = make({"modules/m.nix": "{ options.a = lib.mkOption { default = 1; }; }"})
