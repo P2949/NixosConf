@@ -22,6 +22,13 @@
   };
   image.repart = {
     compression.enable = false;
+    # libblkid cannot identify an erofs with 512-byte blocks, so udev never marked the verity
+    # device ready and the initrd timed out waiting for /dev/mapper/usr. 4 KiB blocks are the
+    # filesystem default and are recognised.
+    mkfsOptions.erofs = [
+      "-b"
+      "4096"
+    ];
     verityStore = {
       enable = true;
       ukiPath = "/EFI/BOOT/BOOT${lib.toUpper pkgs.stdenv.hostPlatform.efiArch}.EFI";
