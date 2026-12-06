@@ -12,12 +12,17 @@
       pkgs.runCommand "check-proton-lab"
         {
           src = repoSource;
-          nativeBuildInputs = [ pkgs.python3 ];
+          nativeBuildInputs = [
+            pkgs.python3
+            pkgs.ruff
+          ];
         }
         ''
           cd "$src"
           export PYTHONDONTWRITEBYTECODE=1
-          python tests/test_proton_lab.py
+          ruff format --no-cache --check packages/proton/lab scripts/proton-lab tests/packages/proton
+          ruff check --no-cache packages/proton/lab scripts/proton-lab tests/packages/proton
+          python tests/packages/proton/test_lab.py
           touch "$out"
         '';
 

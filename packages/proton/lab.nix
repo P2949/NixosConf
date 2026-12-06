@@ -27,6 +27,11 @@ let
       umu = "${pkgs.umu-launcher}/bin/umu-run";
     }
   );
+  # The complete packaged implementation: the lab package, nothing else from the repository.
+  source = pkgs.runCommand "proton-lab-source" { } ''
+    mkdir -p "$out"
+    cp -r ${./lab} "$out/lab"
+  '';
 in
 pkgs.writeShellApplication {
   name = "proton-lab";
@@ -36,7 +41,9 @@ pkgs.writeShellApplication {
   ];
   text = ''
     export PROTON_LAB_MANIFEST=${manifest}
-    exec python3 ${../../scripts/proton-lab} "$@"
+    export PYTHONDONTWRITEBYTECODE=1
+    export PYTHONPATH=${source}
+    exec python3 -m lab "$@"
   '';
   passthru = { inherit manifest; };
 }
