@@ -908,6 +908,78 @@
       "domains": [],
       "expected": "pass",
       "purpose": "Catalogue and flake outputs agree (VAL001)"
+    },
+    {
+      "id": "architecture-boundaries",
+      "output": "checks.architecture-boundaries",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "ARCH001 forbidden static dependency, missing or escaping path"
+    },
+    {
+      "id": "architecture-cycles",
+      "output": "checks.architecture-cycles",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "ARCH002 structural import cycles"
+    },
+    {
+      "id": "architecture-ownership",
+      "output": "checks.architecture-ownership",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "ARCH003 host identities and policy in reusable code"
+    },
+    {
+      "id": "architecture-optimization-isolation",
+      "output": "checks.architecture-optimization-isolation",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "ARCH004 productive dependence on optimization"
+    },
+    {
+      "id": "architecture-test-isolation",
+      "output": "checks.architecture-test-isolation",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "ARCH005 production importing tests; VM credential and device isolation"
+    },
+    {
+      "id": "repository-hygiene",
+      "output": "checks.repository-hygiene",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "REPO001 committed caches, results, secrets, receipts and scratch files"
+    },
+    {
+      "id": "module-contracts",
+      "output": "checks.module-contracts",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "NIX001 typed and described module options"
+    },
+    {
+      "id": "architecture-fixtures",
+      "output": "checks.architecture-fixtures",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Architecture rule fixtures, lint and format"
     }
   ]
 }

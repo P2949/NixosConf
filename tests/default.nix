@@ -6,8 +6,54 @@
   desktopSystem,
   repoSource,
 }:
+let
+  architectureChecks =
+    pkgs.lib.genAttrs
+      [
+        "architecture-boundaries"
+        "architecture-cycles"
+        "architecture-ownership"
+        "architecture-optimization-isolation"
+        "architecture-test-isolation"
+        "repository-hygiene"
+        "module-contracts"
+      ]
+      (
+        name:
+        pkgs.runCommand "check-${name}"
+          {
+            src = repoSource;
+            nativeBuildInputs = [ pkgs.python3 ];
+          }
+          ''
+            cd "$src"
+            export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$src/scripts"
+            python -m repository check ${name} .
+            touch "$out"
+          ''
+      )
+    // {
+      architecture-fixtures =
+        pkgs.runCommand "check-architecture-fixtures"
+          {
+            src = repoSource;
+            nativeBuildInputs = [
+              pkgs.python3
+              pkgs.ruff
+            ];
+          }
+          ''
+            cd "$src"
+            export PYTHONDONTWRITEBYTECODE=1
+            ruff format --no-cache --check scripts/repository tests/architecture
+            ruff check --no-cache scripts/repository tests/architecture
+            python tests/architecture/test_rules.py
+            touch "$out"
+          '';
+    };
+in
 {
-  fastChecks = {
+  fastChecks = architectureChecks // {
     proton-lab =
       pkgs.runCommand "check-proton-lab"
         {

@@ -76,6 +76,8 @@ class SelectionTests(unittest.TestCase):
             "scripts/validation/selection.py",
             "tests/validation/test_admission.py",
             "flake/validation.nix",
+            "scripts/repository/rules.py",
+            "tests/architecture/test_rules.py",
             "tests/default.nix",
             "flake.nix",
         ]:

@@ -62,6 +62,8 @@ def select(paths, mode):
                 ".github/",
                 "scripts/validation-",
                 "scripts/validation/",
+                "scripts/repository/",
+                "tests/architecture/",
                 "flake/",
                 "scripts/validate",
                 "scripts/setup-local-validation",
