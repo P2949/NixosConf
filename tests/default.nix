@@ -114,7 +114,7 @@
           touch "$out"
         '';
 
-    desktop-evaluation = import ./workstation/evaluation.nix {
+    desktop-evaluation = import ./workstation/evaluation {
       inherit pkgs pkgsUnstable username;
       inherit (desktopSystem) config;
     };
