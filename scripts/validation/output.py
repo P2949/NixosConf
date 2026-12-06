@@ -16,7 +16,11 @@ CHUNK = 65536
 OVERLAP = 512
 
 NEGATIVE_MARKER = "contains the following disallowed paths:"
-NEGATIVE_PATH = re.compile(r"/nix/store/[a-z0-9]{32}-nixos-opt-pgo-fixture(?:\s|$)")
+_FIXTURE = r"/nix/store/[a-z0-9]{32}-nixos-opt-pgo-fixture"
+# A name is complete only before a delimiter that has actually been read, or at the true end of the
+# stream (see Evidence.close); the end of one chunk is not the end of the output.
+NEGATIVE_PATH = re.compile(_FIXTURE + r"(?=\s)")
+NEGATIVE_END = re.compile(_FIXTURE + r"\Z")
 
 
 class Evidence:
@@ -32,6 +36,10 @@ class Evidence:
         self.marker = self.marker or NEGATIVE_MARKER in window
         self.fixture = self.fixture or NEGATIVE_PATH.search(window) is not None
         self._carry = window[-OVERLAP:]
+
+    def close(self):
+        """Mark the real end of the stream so a fixture name at the very end counts."""
+        self.fixture = self.fixture or NEGATIVE_END.search(self._carry) is not None
 
 
 def truncate(line):
@@ -78,6 +86,8 @@ class StageRecorder:
                 self.tail.append(truncate(line))
             if len(self._partial) > LINE_LIMIT * 2:
                 self._partial = self._partial[: LINE_LIMIT * 2]
+        if self.evidence is not None:
+            self.evidence.close()
         if self._partial:
             self.tail.append(truncate(self._partial))
             self._partial = ""
