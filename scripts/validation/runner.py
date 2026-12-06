@@ -23,7 +23,7 @@ def now():
 
 
 def stage_result(name, status, evidence):
-    if name == "stock-contamination-negative":
+    if name == selector.NEGATIVE_STAGE:
         if (
             status not in {1, 100}
             or evidence is None
@@ -65,7 +65,7 @@ def execute(name, command, logdir, verbose):
     """Run one stage: complete private log, concise console, bounded failure tail."""
     log_path = logdir / (name + ".log")
     recorder = output.StageRecorder(
-        name, log_path, verbose, evidence=name == "stock-contamination-negative"
+        name, log_path, verbose, evidence=name == selector.NEGATIVE_STAGE
     )
     started = output.announce(name)
     with log_path.open("w") as log:
