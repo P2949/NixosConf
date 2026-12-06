@@ -31,17 +31,7 @@ nix build .#module-docs            # generated option reference, never committed
 Building does not activate the configuration; review [activation safety](docs/activation-safety.md)
 and [closure review](docs/closure-review.md) before deployment.
 
-## Persistence and recovery
-
-Normal boots reset the disposable Btrfs root; the `persistent-root` specialisation disables the reset.
-Home and system state persist only through explicit allow-lists, with the rationale and cache exceptions
-in the [state audit](docs/ephemeral-state-audit.md) and physical evidence in the
-[root validation record](docs/baselines/pre-optimization/evidence/physical-root-validation.md).
-
-## Baseline and experiments
-
-The [baseline collector](docs/baseline-capture.md) records evidence without activating the system or
-starting stress tests. Optimization measurements use isolated experiment branches rooted in the frozen,
-tagged benchmark source and retain source, toolchain, profile, derivation and workload identity. BOLT
-outputs are new immutable derivations; existing store outputs are never modified. Readiness and status
-live in [current status](docs/status.md).
+Normal boots reset the disposable Btrfs root; the `persistent-root` specialisation disables the reset,
+and state persists only through explicit allow-lists ([state audit](docs/ephemeral-state-audit.md)).
+Optimization measurements use isolated branches rooted in the frozen, tagged benchmark source
+([baseline collector](docs/baseline-capture.md), [status](docs/status.md)).

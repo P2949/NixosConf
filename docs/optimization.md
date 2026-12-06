@@ -85,7 +85,8 @@ considering BOLT.
 [CPU-targeted PGO](../optimization/results/boehmgc-cpu-pgo-v1/) comparisons
 established improvements at the predefined 1% practical threshold; their 95%
 paired bootstrap intervals lie entirely above 1% for wall and CPU time.
-This is a decision only. A future BOLT implementation needs its own bounded
+This is a decision only. BOLT outputs would be new immutable derivations; existing store outputs
+are never modified. A future BOLT implementation needs its own bounded
 experiment and admission evidence; no BOLT candidate is implemented or adopted
 by these result publications.
 
