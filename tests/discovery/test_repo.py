@@ -1,0 +1,176 @@
+"""scripts/repo against real small Git repositories: renames, deletes, spaces, history, ignored files."""
+
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class RepoFixture(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / "repo with space"
+        self.root.mkdir()
+        self.env = dict(
+            os.environ,
+            PYTHONDONTWRITEBYTECODE="1",
+            PYTHONPATH=str(ROOT / "scripts"),
+            REPO_ROOT=str(self.root),
+            GIT_CONFIG_NOSYSTEM="1",
+            GIT_CONFIG_GLOBAL=os.devnull,
+            GIT_AUTHOR_NAME="T",
+            GIT_AUTHOR_EMAIL="t@example.invalid",
+            GIT_COMMITTER_NAME="T",
+            GIT_COMMITTER_EMAIL="t@example.invalid",
+        )
+        self.git("init", "-b", "main")
+        self.write(
+            "modules/workstation/stutter/default.nix",
+            "{ imports = [ ../../../packages/p ]; }\n",
+        )
+        self.write("packages/p/default.nix", "{}\n")
+        self.write(
+            "hosts/desktop/stutter/default.nix",
+            "{ imports = [ ../../../modules/workstation/stutter ]; }\n",
+        )
+        self.write("docs/stutter.md", "# Stutter\n")
+        self.write("docs/baselines/big/evidence.json", "{}\n")
+        self.write("README.md", "# r\n")
+        self.write(".gitignore", "ignored.log\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "base")
+        self.base = self.git("rev-parse", "HEAD").strip()
+
+    def write(self, name, text):
+        path = self.root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+    def git(self, *args):
+        return subprocess.run(
+            ["git", *args],
+            cwd=self.root,
+            env=self.env,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
+
+    def repo(self, *args, ok=True):
+        result = subprocess.run(
+            [sys.executable, "-m", "repository.run", *args],
+            cwd=self.root,
+            env=self.env,
+            capture_output=True,
+            text=True,
+        )
+        if ok:
+            self.assertEqual(result.returncode, 0, result.stderr)
+        return result
+
+
+class DiscoveryTests(RepoFixture):
+    def test_map_domain_text_and_json_stdout_is_clean(self):
+        text = self.repo("map", "--domain", "stutter").stdout
+        self.assertIn("services.stutterBounded", text)
+        document = json.loads(self.repo("map", "--domain", "stutter", "--json").stdout)
+        self.assertEqual(document["schema"], "repo/v1")
+        self.assertEqual(document["data"]["domains"][0]["name"], "stutter")
+
+    def test_unknown_domain_and_path_have_useful_errors(self):
+        result = self.repo("map", "--domain", "nope", ok=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("known domains", result.stderr)
+        result = self.repo("imports", "missing/file.nix", ok=False)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unknown path", result.stderr)
+
+    def test_files_omit_history_by_default_and_paginate(self):
+        self.write("docs/baselines/x.md", "evidence\n")
+        paths = [
+            r["path"]
+            for r in json.loads(self.repo("files", "stutter", "--json").stdout)["data"][
+                "files"
+            ]
+        ]
+        self.assertIn("modules/workstation/stutter/default.nix", paths)
+        self.assertFalse([p for p in paths if "baselines" in p])
+        page = json.loads(
+            self.repo("files", "stutter", "--json", "--limit", "1").stdout
+        )
+        self.assertTrue(page["truncated"])
+        self.assertEqual(page["returned"], 1)
+
+    def test_imports_forward_and_reverse_resolve_directory_defaults(self):
+        forward = self.repo("imports", "hosts/desktop/stutter").stdout
+        self.assertIn("modules/workstation/stutter/default.nix:1", forward)
+        reverse = self.repo("imports", "packages/p", "--reverse").stdout
+        self.assertIn("modules/workstation/stutter/default.nix", reverse)
+        self.assertIn("static analysis only", forward)
+
+    def test_dynamic_edges_are_unknown(self):
+        self.write("modules/dyn.nix", "{ x = builtins.readDir ./.; }\n")
+        out = json.loads(self.repo("imports", "modules/dyn.nix", "--json").stdout)
+        self.assertIn("unknown", [e["status"] for e in out["data"]["edges"]])
+
+    def test_affected_handles_rename_delete_spaces_and_excludes_docs(self):
+        self.git("mv", "packages/p", "packages/q")
+        self.write("docs/new topic.md", "# n\n")
+        self.git("rm", "-q", "README.md")
+        self.write("odd dir/file name.nix", "{}\n")
+        self.git("add", ".")
+        self.git("commit", "-m", "change")
+        out = json.loads(self.repo("affected", "--base", self.base, "--json").stdout)[
+            "data"
+        ]
+        reasons = {r["path"]: r["kind"] for r in out["reasons"]}
+        self.assertEqual(reasons["README.md"], "excluded")
+        self.assertEqual(reasons["docs/new topic.md"], "excluded")
+        self.assertEqual(reasons["packages/p/default.nix"], "selected")
+        self.assertEqual(reasons["packages/q/default.nix"], "selected")
+        self.assertEqual(reasons["odd dir/file name.nix"], "unknown")
+        self.assertTrue(out["desktop"])
+        self.assertTrue(out["basis"].startswith("commit diff"))
+
+    def test_dirty_preview_is_labelled_and_ignores_ignored_files(self):
+        self.write("ignored.log", "x")
+        self.write("scratch.nix", "{}\n")
+        out = json.loads(self.repo("affected", "--dirty", "--json").stdout)["data"]
+        self.assertIn("dirty preview", out["basis"])
+        self.assertEqual([r["path"] for r in out["reasons"]], ["scratch.nix"])
+
+    def test_targets_filter_by_domain_and_report_quality_is_advisory(self):
+        ids = [
+            t["id"]
+            for t in json.loads(
+                self.repo("targets", "--domain", "proton", "--json").stdout
+            )["data"]["targets"]
+        ]
+        self.assertEqual(ids, ["proton-lab"])
+        self.write("big.py", "x = 1\n" * 900)
+        report = json.loads(self.repo("report-quality", "--json").stdout)
+        self.assertTrue(report["data"]["advisory"])
+        self.assertTrue(any(f["path"] == "big.py" for f in report["data"]["findings"]))
+
+    def test_doctor_reports_without_privileged_inspection(self):
+        document = json.loads(self.repo("doctor", "--json").stdout)
+        names = {c["check"] for c in document["data"]["checks"]}
+        self.assertTrue(
+            {"hooks:path", "receipts:location", "tree:clean", "kvm"} <= names
+        )
+
+    def test_bounded_text_output(self):
+        for i in range(200):
+            self.write(f"modules/workstation/stutter/f{i:03}.nix", "{}\n")
+        text = self.repo("files", "stutter", "--limit", "500").stdout
+        self.assertLessEqual(len(text), 16384 + 200)
+
+
+if __name__ == "__main__":
+    unittest.main()

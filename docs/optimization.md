@@ -41,6 +41,10 @@ and reject overlapping maintenance or changed policy/identity. The runner observ
 workstation state by default. Prepare maintenance explicitly outside the runner,
 without interrupting active jobs, and restore timers afterward. Pilot
 observations determine bounded sample counts and remain outside final estimates.
+
+The Nix-evaluation runner records the SHA-256 of its CLI and of every module it executes, and
+verification requires that exact set. Evidence recorded by an earlier runner layout is refused;
+verify it with the runner from the Git revision that produced it, never by editing the active tree.
 Report variance, standard deviation, paired effects, confidence intervals and an
 explicit effect threshold; a higher candidate mean alone proves no improvement.
 Missing evidence or uncertain effects remain inconclusive. Qualification runs

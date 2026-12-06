@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "policy": "docs/architecture.md",
+  "allowed": {
+    "flake": ["*"],
+    "tests": ["*"],
+    "hosts": ["hosts", "profiles", "modules", "packages"],
+    "profiles": ["profiles", "modules", "packages"],
+    "modules": ["modules", "packages"],
+    "home": ["home", "packages"],
+    "packages": ["packages"],
+    "images": ["images", "modules", "packages"],
+    "optimization": ["optimization", "packages"],
+    "scripts": ["scripts"],
+    "docs": ["*"],
+    "root": ["*"]
+  },
+  "productionAreas": ["hosts", "profiles", "modules", "home", "packages", "images"],
+  "reusableAreas": ["modules", "profiles", "packages"],
+  "exceptions": [
+    {
+      "rule": "ARCH001",
+      "path": "hosts/desktop/persistence.nix",
+      "target": "home/p2949/persistence/ephemeral-directories.nix",
+      "reason": "The host allow-list intentionally consumes the home data manifest."
+    },
+    {
+      "rule": "ARCH001",
+      "path": "hosts/desktop/persistence.nix",
+      "target": "home/p2949/persistence/ephemeral-files.nix",
+      "reason": "The host allow-list intentionally consumes the home data manifest."
+    }
+  ],
+  "unresolvedBaseline": [
+    {"path": "modules/storage/btrfs-maintenance/default.nix", "literal": "builtins.path"},
+    {"path": "optimization/experiments/boehmgc-pgo/optimized.nix", "literal": "builtins.path"}
+  ]
+}

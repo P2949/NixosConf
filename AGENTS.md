@@ -2,14 +2,24 @@
 
 NixOS configuration for the main desktop workstation.
 
-## Architecture
+## Architecture and routing
 
 - `hosts/` physical facts and policy; `profiles/` role composition.
 - `modules/` reusable NixOS features; `home/` user/session policy (Home Manager).
 - `packages/` custom derivations; `tests/` protect real invariants.
 
-Read [README.md](README.md) and [docs/repository-policy.md](docs/repository-policy.md)
-before architectural changes.
+Start with `./scripts/repo map [--domain NAME]` for the owner, interface and focused check of a
+concern, `./scripts/repo imports PATH` for static dependencies and `./scripts/repo affected --base REF`
+for the checks a change selects. Dependency rules and the semantic map are in
+[docs/architecture.md](docs/architecture.md); workflow is in
+[docs/repository-policy.md](docs/repository-policy.md).
+
+Non-obvious constraints:
+
+- Host-selected identities (device ids, serials, Stutter hashes and flags) live only in `hosts/`.
+- `optimization/results/**`, `docs/baselines/**` and the frozen control are immutable evidence.
+- Stutter is a read-only dependency; its templates differ per pin and are never normalised.
+- Add every flake output to `scripts/validation/catalogue.json`; VAL001 rejects drift.
 
 ## Completion checks
 

@@ -33,7 +33,7 @@ Permanent application classification is in the [state audit](../ephemeral-state-
 Android Studio integration completed through
 [PR #28](https://github.com/P2949/NixosConf/pull/28). Exact reboot, SDK/AVD,
 build/emulator and debugger acceptance belongs to its PR metadata. Current
-operations are in the [development guide](../development-validation.md#android-studio)
+operations are in the [development guide](../development/android.md#android-studio)
 and [state audit](../ephemeral-state-audit.md).
 
 GPU Daily/Gaming workload policy was accepted through

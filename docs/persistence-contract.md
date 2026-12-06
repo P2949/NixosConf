@@ -84,7 +84,7 @@ the existing disposable runtime exceptions. Versioned
 settings/plugins under `.config/Google` and `.local/share/Google` and the initial
 mixed `.gradle` directory persist privately; `.cache/Google` remains ephemeral.
 Projects belong under `Development/Android`. See the
-[Android workflow and acceptance procedure](development-validation.md#android-studio).
+[Android workflow and acceptance procedure](development/android.md#android-studio).
 Empty future credential/Plastic directories are
 intentional reservations, not evidence of tested remote workflows.
 
