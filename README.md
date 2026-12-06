@@ -7,6 +7,7 @@ independently of the immutable qualification baseline and frozen benchmark contr
 
 - [Architecture](docs/architecture.md): ownership, dependency rules, semantic map.
 - [Current system](docs/status.md) and [Stutter integration](docs/stutter.md).
+  Application acceptance notes: [applications](docs/applications.md).
 - [Local validation](docs/local-validation.md), [repository policy](docs/repository-policy.md), [contributing](CONTRIBUTING.md).
 - Persistence: [contract](docs/persistence-contract.md), [architecture](docs/impermanence.md), [state audit](docs/ephemeral-state-audit.md).
 - Recovery: [backup and restore](docs/backup-restore.md), [secrets bootstrap](docs/bootstrap-secrets.md), [reconstruction](docs/reconstruction.md).

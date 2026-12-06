@@ -64,7 +64,8 @@ One authoritative location owns each current fact:
 | Qualification identities/evidence | `docs/baselines/pre-optimization/baseline-final.md` |
 | Benchmark control identities/policy | `docs/stock-policy.md` |
 | Optimization closure exclusions | `docs/stock-control.md` |
-| Productive desktop state | `docs/status.md` |
+| Productive desktop state and pending gates | `docs/status.md` |
+| Application acceptance and untested limits | `docs/applications.md` |
 | Experiment procedure | `docs/optimization.md` |
 
 README provides navigation. Other documents link to the fact owner rather than

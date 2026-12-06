@@ -234,7 +234,7 @@ pkgs.testers.runNixOSTest {
       debug_pause = ${py debugPause}
       DISK_DEVICE = ${builtins.toJSON diskDevice}
       EPHEMERAL_SYSTEM = ${builtins.toJSON "${nodes.machine.specialisation.ephemeral.configuration.system.build.toplevel}"}
-      FALLBACK_SYSTEM = ${builtins.toJSON "${nodes.machine.specialisation.persistent-root.configuration.system.build.toplevel}"}
+      FALLBACK_SYSTEM = ${builtins.toJSON (pkgs.lib.optionalString persistentFallback "${nodes.machine.specialisation.persistent-root.configuration.system.build.toplevel}")}
       application_cache_paths = ${builtins.toJSON applicationCachePaths}
       application_file_paths = ${builtins.toJSON applicationFilePaths}
 
