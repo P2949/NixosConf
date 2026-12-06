@@ -39,6 +39,7 @@ let
             src = repoSource;
             nativeBuildInputs = [
               pkgs.python3
+              pkgs.git
               pkgs.ruff
             ];
           }
