@@ -31,21 +31,27 @@ def check_target(target):
     """Reject a target that no qualification mode would execute or whose class is unsupported."""
     name = target["id"]
     if KIND_TIER.get(target["kind"]) != target["tier"]:
-        raise ValueError(f"kind {target['kind']} cannot be in tier {target['tier']}: {name}")
+        raise ValueError(
+            f"kind {target['kind']} cannot be in tier {target['tier']}: {name}"
+        )
     prefix = "checks." if target["kind"] == "check" else "packages."
     if not target["output"].startswith(prefix) or target["output"] == prefix:
         raise ValueError(f"output must be {prefix}NAME for a {target['kind']}: {name}")
     domains = target["domains"]
     if target["tier"] == "integration":
         if not domains or not set(domains) <= DOMAINS:
-            raise ValueError(f"integration target needs known domains {sorted(DOMAINS)}: {name}")
+            raise ValueError(
+                f"integration target needs known domains {sorted(DOMAINS)}: {name}"
+            )
     elif domains:
         raise ValueError(f"only integration targets declare domains: {name}")
     expected = target.get("expected", "pass")
     if expected not in EXPECTED:
         raise ValueError("unknown expected outcome: " + name)
     if expected != "pass" and target["tier"] not in EXPECTED_BY_TIER[expected]:
-        raise ValueError(f"expected {expected} is unsupported in tier {target['tier']}: {name}")
+        raise ValueError(
+            f"expected {expected} is unsupported in tier {target['tier']}: {name}"
+        )
     if "order" in target and target["tier"] != "extra":
         raise ValueError(f"only extra stages are ordered: {name}")
 

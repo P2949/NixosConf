@@ -72,7 +72,9 @@ class OutputUnitTests(unittest.TestCase):
     def test_recorder_closes_the_evidence_stream(self):
         name = "/nix/store/" + "e" * 32 + "-nixos-opt-pgo-fixture"
         recorder = output.StageRecorder("s", Path("/log"), verbose=False, evidence=True)
-        recorder.consume(io.StringIO(output.NEGATIVE_MARKER + "\n" + name), io.StringIO())
+        recorder.consume(
+            io.StringIO(output.NEGATIVE_MARKER + "\n" + name), io.StringIO()
+        )
         self.assertTrue(recorder.evidence.fixture)
 
 
