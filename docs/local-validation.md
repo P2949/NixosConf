@@ -61,7 +61,18 @@ disable remote Nix builders; binary substitutes are allowed. The app pins Python
 and validator source while retaining the host Nix, Git and NixOS-version tools.
 Nix jobs use two cores, with two fast jobs or one integration/build job.
 Tests and their derivations remain authoritative in `tests/default.nix` and
-`flake.nix`; selection lives in `scripts/validation-targets.py`.
+`flake.nix`. The [catalogue](../scripts/validation/catalogue.json) classifies every flake check and
+package (kind, tier, domain, purpose); selection in `scripts/validation/selection.py` derives its
+storage, optimization and workstation sets and the ordered extra stages from it, and
+`validation-catalogue-integrity` (VAL001) rejects drift between the catalogue and the flake outputs.
+Explicit tools such as the interactive recovery VM and the control-identity gate are catalogued with
+tier `explicit` and never run by the ordinary modes.
+
+Console output is concise: one start and one result line per stage with its duration, and on failure
+at most 80 tail lines (2 KiB per line) plus the log location; `--verbose` streams everything. The
+complete output of every stage, including `fast`, is kept in a private log. The same commit and mode
+are serialized by a lock and a concurrent run fails closed. Interruption or SIGTERM stops only the
+stage process group the runner started and leaves no receipt.
 
 Successful qualification writes machine-readable PASS receipts under
 `git rev-parse --git-path local-validation`, alongside stage logs. Receipts bind
@@ -100,3 +111,19 @@ qualification can run with GitHub unavailable. A cold Nix store may require
 network access to acquire locked inputs or substitutes; dependency acquisition
 is not remote validation. No human validation step decides PASS. Building never
 activates the workstation.
+
+## Trust boundary
+
+Hooks, the candidate-owned validator and the writable receipt directory are consistency controls
+for a sole owner, not independent adversarial boundaries. Anyone who can edit the checkout and Git
+metadata can edit the validator or forge a receipt. Local-only exact-source admission is retained;
+branch protection and the immutable tag rules are neither changed nor investigated here.
+
+An *external local trusted publisher* is a design option, not a requirement and not provisioned: a
+separate restricted account or VM that fetches the exact candidate commit, validates it with a
+validator whose policy and credentials the candidate cannot edit, and publishes the receipt itself.
+It would remain local-only, with no hosted or remote validation service. Adopt it only if the threat
+model changes; until then document, do not simulate, its guarantees.
+
+Objective violations (architecture rules, catalogue integrity, formatting, links) are hard gates.
+Subjective measures from `scripts/repo report-quality` are advisory only.

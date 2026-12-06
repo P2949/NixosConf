@@ -56,7 +56,7 @@ SCANNED_EXTENSIONS = {
 }
 SKIPPED_DIRECTORIES = {".git", "target", ".llm-runs", "dist", "result", "node_modules"}
 # Where the detector, its fixtures and recorded history may name the forbidden things.
-ALLOWED_FILES = {"scripts/validation-policy.py", "tests/test_validation_runner.py"}
+ALLOWED_FILES = {"scripts/validation/policy.py", "tests/validation/test_policy.py"}
 ALLOWED_PREFIXES = (
     "docs/history/",
     "docs/reports/",

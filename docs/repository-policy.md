@@ -7,24 +7,32 @@ normal development follows the rules below.
 
 ## Ownership and scope
 
-Keep the existing explicit architecture: hosts own physical policy, profiles
-compose roles, modules provide reusable NixOS features, and Home Manager owns
-user/session policy. Packages, images, tests, scripts, docs and optimization
-retain their current responsibilities. A new top-level directory requires a
-new responsibility.
+The architecture, ownership and dependency rules are defined in [architecture](architecture.md)
+and enforced by executable checks. A new top-level directory requires a new responsibility and an
+entry in the rules.
 
-Preserve the overall flake architecture, desktop host composition, workstation
-profile, core/desktop modules, desktop/development split, Disko layout, root-reset
-and recovery architecture, test registry and top-level layout. Do not introduce
-flake-parts, flake-utils, a host/user framework, automatic discovery, individual
-application persistence modules or tiny option-only modules without a concrete
-new need.
+Do not introduce flake-parts, flake-utils, a host/user framework, automatic discovery, individual
+application persistence modules or tiny option-only modules without a concrete new need. Reorganisation
+is a bounded, reviewed change like any other: it keeps behaviour, updates path selectors, tests and
+documentation in the same commits, and is not an open-ended activity.
 
-One conceptual feature belongs to one branch. Separate runtime changes from
-cleanup claimed to preserve behavior or closures. Compare desktop outputs before
-and after such cleanup; investigate unexpected differences before acceptance.
-Tests protect real invariants and regressions. VM/physical acceptance is required
+One conceptual feature belongs to one branch. Separate runtime changes from cleanup claimed to
+preserve behavior or closures. Compare desktop outputs before and after such cleanup and classify
+each difference (exact, packaging or path only with built-content proof, intentional developer-only,
+or drift to fix). Tests protect real invariants and regressions. VM/physical acceptance is required
 only when it resolves uncertainty that automated checks cannot cover.
+
+## Permanent rules
+
+- Ownership is explicit: every output is registered in the validation catalogue and every module
+  option is typed and described.
+- Rule exceptions are exact (path and target), carry a reason and fail when stale; folder-wide
+  exemptions are not allowed.
+- New persisted state is classified in the state audit and covered by a test.
+- A fact has one owner; other documents link to it.
+- Objective violations are hard-gated by checks; size and complexity measures are advisory.
+- Changes to admission, receipts or the frozen control need an independent negative test.
+- No scheduled daemon and no remote workflow: the same local commands apply to every future task.
 
 ## Workstation privilege and recovery
 
@@ -56,7 +64,8 @@ One authoritative location owns each current fact:
 | Qualification identities/evidence | `docs/baselines/pre-optimization/baseline-final.md` |
 | Benchmark control identities/policy | `docs/stock-policy.md` |
 | Optimization closure exclusions | `docs/stock-control.md` |
-| Productive desktop state | `docs/status.md` |
+| Productive desktop state and pending gates | `docs/status.md` |
+| Application acceptance and untested limits | `docs/applications.md` |
 | Experiment procedure | `docs/optimization.md` |
 
 README provides navigation. Other documents link to the fact owner rather than

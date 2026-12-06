@@ -55,16 +55,7 @@
       system = "x86_64-linux";
       username = "p2949";
 
-      pkgs = nixpkgs.legacyPackages.${system};
-
-      pkgsUnstable = import inputs.nixpkgs-unstable {
-        inherit system;
-        config.allowUnfree = true;
-      };
-      pkgsMesa = import ./packages/mesa {
-        inherit pkgs;
-        nixpkgsMesa = inputs.nixpkgs-mesa;
-      };
+      inherit (import ./flake/package-sets.nix { inherit inputs system; }) pkgs pkgsUnstable pkgsMesa;
       protonPackages = import ./packages/proton { inherit pkgs; };
       protonLab = import ./packages/proton/lab.nix {
         inherit pkgs protonPackages;
@@ -78,107 +69,32 @@
         systemConfig = inputs.self.nixosConfigurations.desktop;
         recoverySystem = inputs.self.nixosConfigurations.recovery;
       };
-      validationDriver = pkgs.writeShellApplication {
-        name = "nixosconf-validation";
-        runtimeEnv.NIXOSCONF_VALIDATOR_REV = inputs.self.rev or "dirty";
-        text = ''
-          exec ${pkgs.python3}/bin/python3 ${./scripts}/validation-runner.py "$@"
-        '';
-      };
-      validation = import ./tests {
+      validation = import ./flake/validation.nix {
         inherit
           inputs
           pkgs
           pkgsUnstable
           username
+          optimization
           ;
-        desktopSystem = inputs.self.nixosConfigurations.desktop;
-        repoSource = ./.;
+        packageNames = builtins.attrNames inputs.self.packages.${system};
       };
+      development = import ./flake/development.nix { inherit inputs pkgs pkgsUnstable; };
     in
     {
+      formatter.${system} = development.formatter;
 
-      formatter.${system} = pkgs.nixfmt-tree;
+      apps.${system}.validation = validation.app;
 
-      apps.${system}.validation = {
-        type = "app";
-        program = "${validationDriver}/bin/nixosconf-validation";
-      };
+      devShells.${system} = development.devShells;
 
-      devShells.${system} = {
-        default = pkgs.mkShell {
-          packages = [
-            pkgs.nixfmt
-            pkgs.nixfmt-tree
-            pkgs.deadnix
-            pkgs.statix
-            pkgs.gcc
-            pkgs.clang
-            pkgs.lld
-            pkgs.gdb
-            pkgs.cmake
-            pkgs.ninja
-            pkgs.gnumake
-            pkgs.pkg-config
-            pkgs.python3
-            pkgs.ruff
-          ];
-        };
+      checks.${system} = validation.checks;
 
-        android = pkgs.mkShell {
-          packages = [
-            pkgs.jdk25
-            pkgs.android-tools
-            pkgsUnstable.android-cli
-          ];
-
-          JAVA_HOME = "${pkgs.jdk25}/lib/openjdk";
-        };
-
-        validation = pkgs.mkShell {
-          packages = [
-            pkgs.python3
-            pkgs.stress-ng
-            pkgs.hyperfine
-            pkgs.perf
-            inputs.self.nixosConfigurations.desktop.config.boot.kernelPackages.turbostat
-            pkgs.hwloc
-            pkgs.numactl
-            pkgs.sysstat
-            pkgs.lm_sensors
-            pkgs.nvme-cli
-            pkgs.btrfs-progs
-            pkgs.pciutils
-            pkgs.usbutils
-            pkgs.vulkan-tools
-            pkgs.mesa-demos
-          ];
-        };
-      };
-
-      checks.${system} =
-        validation.fastChecks
-        // optimization.fastChecks
-        // {
-          # Evaluate explicit integration targets without building their dependencies.
-          integration-evaluation =
-            let
-              targets = validation.packages // optimization.integrationChecks;
-              paths = builtins.mapAttrs (_: target: builtins.unsafeDiscardStringContext target.drvPath) targets;
-            in
-            pkgs.runCommand "check-integration-evaluation"
-              {
-                evaluatedTargets = builtins.toJSON paths;
-              }
-              ''
-                printf '%s\n' "$evaluatedTargets" > "$out"
-              '';
-        };
-      packages.${system} =
+      packages.${system} = validation.disjointUnion "packages" [
         validation.packages
-        // optimization.integrationChecks
-        // optimization.packages
-        // {
+        optimization.integrationChecks
+        optimization.packages
+        {
           proton-cachyos = protonPackages.cachyos;
           proton-cachyos-v3 = protonPackages.cachyosV3;
           proton-ge = protonPackages.ge;
@@ -189,42 +105,9 @@
           recovery-iso = inputs.self.nixosConfigurations.recovery.config.system.build.isoImage;
           benchmark-appliance = inputs.self.nixosConfigurations.benchmark-appliance.config.system.build.image;
           diagnostic-kexec = inputs.self.nixosConfigurations.diagnostic.config.system.build.kexecTree;
-          module-docs =
-            (pkgs.nixosOptionsDoc {
-              options =
-                let
-                  opts = inputs.self.nixosConfigurations.desktop.options;
-                in
-                {
-                  boot.ephemeralBtrfsRoot = opts.boot.ephemeralBtrfsRoot;
-                  workstation = {
-                    activationSafety = opts.workstation.activationSafety;
-                    ephemeralApplicationState = opts.workstation.ephemeralApplicationState;
-                  };
-                  hardware = {
-                    commanderCore = opts.hardware.commanderCore;
-                    intelPackagePower = opts.hardware.intelPackagePower;
-                  };
-                };
-              transformOptions =
-                option:
-                option
-                // {
-                  declarations = map (
-                    declaration:
-                    let
-                      path =
-                        nixpkgs.lib.removePrefix "${inputs.self}/" (toString declaration)
-                        + nixpkgs.lib.optionalString (builtins.pathExists "${declaration}/default.nix") "/default.nix";
-                    in
-                    {
-                      name = path;
-                      url = "https://github.com/P2949/NixosConf/blob/${inputs.self.rev or "main"}/${path}";
-                    }
-                  ) option.declarations;
-                };
-            }).optionsCommonMark;
-        };
+          module-docs = import ./flake/module-docs.nix { inherit inputs pkgs; };
+        }
+      ];
 
       nixosConfigurations.desktop = nixpkgs.lib.nixosSystem {
         inherit system;

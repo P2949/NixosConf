@@ -6,18 +6,92 @@
   desktopSystem,
   repoSource,
 }:
+let
+  architectureChecks =
+    pkgs.lib.genAttrs
+      [
+        "architecture-boundaries"
+        "architecture-cycles"
+        "architecture-ownership"
+        "architecture-optimization-isolation"
+        "architecture-test-isolation"
+        "repository-hygiene"
+        "module-contracts"
+      ]
+      (
+        name:
+        pkgs.runCommand "check-${name}"
+          {
+            src = repoSource;
+            nativeBuildInputs = [ pkgs.python3 ];
+          }
+          ''
+            cd "$src"
+            export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$src/scripts"
+            python -m repository check ${name} .
+            touch "$out"
+          ''
+      )
+    // {
+      architecture-fixtures =
+        pkgs.runCommand "check-architecture-fixtures"
+          {
+            src = repoSource;
+            nativeBuildInputs = [
+              pkgs.python3
+              pkgs.ruff
+            ];
+          }
+          ''
+            cd "$src"
+            export PYTHONDONTWRITEBYTECODE=1
+            ruff format --no-cache --check scripts/repository tests/architecture
+            ruff check --no-cache scripts/repository tests/architecture
+            python tests/architecture/test_rules.py
+            python tests/architecture/test_domains.py
+            touch "$out"
+          '';
+    };
+in
 {
-  fastChecks = {
+  fastChecks = architectureChecks // {
     proton-lab =
       pkgs.runCommand "check-proton-lab"
         {
           src = repoSource;
-          nativeBuildInputs = [ pkgs.python3 ];
+          nativeBuildInputs = [
+            pkgs.python3
+            pkgs.ruff
+          ];
         }
         ''
           cd "$src"
           export PYTHONDONTWRITEBYTECODE=1
-          python tests/test_proton_lab.py
+          ruff format --no-cache --check packages/proton/lab scripts/proton-lab tests/packages/proton
+          ruff check --no-cache packages/proton/lab scripts/proton-lab tests/packages/proton
+          python tests/packages/proton/test_lab.py
+          touch "$out"
+        '';
+
+    ephemeral-root-scripts =
+      pkgs.runCommand "check-ephemeral-root-scripts"
+        {
+          src = repoSource;
+          nativeBuildInputs = [
+            pkgs.python3
+            pkgs.ruff
+          ];
+        }
+        ''
+          cd "$src"
+          export PYTHONDONTWRITEBYTECODE=1
+          ruff format --no-cache --check tests/storage/ephemeral-root
+          ruff check --no-cache tests/storage/ephemeral-root
+          # The VM driver executes probes.py then driver.py after an injected data prefix; both
+          # must compile together without Nix interpolation.
+          cat tests/storage/ephemeral-root/probes.py tests/storage/ephemeral-root/driver.py > "$TMPDIR/script.py"
+          python -c 'import sys; compile(open(sys.argv[1]).read(), "ephemeral-root", "exec")' "$TMPDIR/script.py"
+          ! grep -n '\$\{' tests/storage/ephemeral-root/probes.py tests/storage/ephemeral-root/driver.py
           touch "$out"
         '';
 
@@ -32,8 +106,8 @@
         ''
           cd "$src"
           export PYTHONDONTWRITEBYTECODE=1
-          python tests/test_validation_targets.py
-          python tests/test_ci_targets.py
+          python tests/validation/test_selection.py
+          python tests/validation/test_ci_targets.py
           touch "$out"
         '';
 
@@ -46,14 +120,42 @@
             pkgs.git
             pkgs.bash
             pkgs.shellcheck
+            pkgs.ruff
           ];
         }
         ''
           cd "$src"
           export PYTHONDONTWRITEBYTECODE=1
-          shellcheck scripts/validate scripts/setup-local-validation .githooks/pre-commit .githooks/pre-push
-          python scripts/validation-policy.py .
-          python tests/test_validation_runner.py
+          shellcheck scripts/validate scripts/setup-local-validation scripts/repo .githooks/pre-commit .githooks/pre-push
+          ruff format --no-cache --check scripts/validation tests/validation
+          ruff check --no-cache scripts/validation tests/validation
+          python scripts/validation/policy.py .
+          python tests/validation/test_admission.py
+          python tests/validation/test_source_binding.py
+          python tests/validation/test_hooks.py
+          python tests/validation/test_output.py
+          python tests/validation/test_policy.py
+          touch "$out"
+        '';
+
+    repo-discovery =
+      pkgs.runCommand "check-repo-discovery"
+        {
+          src = repoSource;
+          nativeBuildInputs = [
+            pkgs.python3
+            pkgs.git
+            pkgs.ruff
+            pkgs.shellcheck
+          ];
+        }
+        ''
+          cd "$src"
+          export PYTHONDONTWRITEBYTECODE=1
+          shellcheck scripts/repo
+          ruff format --no-cache --check tests/discovery
+          ruff check --no-cache tests/discovery
+          python tests/discovery/test_repo.py
           touch "$out"
         '';
 
@@ -103,12 +205,16 @@
           touch "$out"
         '';
 
-    desktop-evaluation = import ./workstation/evaluation.nix {
+    desktop-evaluation = import ./workstation/evaluation {
       inherit pkgs pkgsUnstable username;
       inherit (desktopSystem) config;
     };
 
-    stutter-research-config = import ./workstation/stutter-research.nix {
+    stutter-service-config = import ./workstation/stutter/service-config.nix {
+      inherit pkgs username desktopSystem;
+    };
+
+    stutter-research-config = import ./workstation/stutter/research.nix {
       inherit pkgs username desktopSystem;
     };
 

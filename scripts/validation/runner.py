@@ -1,13 +1,12 @@
-#!/usr/bin/env python3
 """Canonical local validation and exact-commit admission."""
 
 import argparse
+import fcntl
 from datetime import datetime, timezone
-import importlib.util
 import json
 import os
 import re
-from pathlib import Path
+import signal
 import socket
 import subprocess
 import sys
@@ -15,31 +14,21 @@ import sys
 sys.dont_write_bytecode = True
 
 
-def module(name):
-    spec = importlib.util.spec_from_file_location(
-        name, Path(__file__).with_name(name + ".py")
-    )
-    result = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(result)
-    return result
-
-
-receipts = module("validation-receipts")
-selector = module("validation-targets")
+from . import output, receipts  # noqa: E402
+from . import selection as selector  # noqa: E402
 
 
 def now():
     return datetime.now(timezone.utc).isoformat()
 
 
-def stage_result(name, status, output):
+def stage_result(name, status, evidence):
     if name == "stock-contamination-negative":
         if (
             status not in {1, 100}
-            or "contains the following disallowed paths:" not in output
-            or not re.search(
-                r"/nix/store/[a-z0-9]{32}-nixos-opt-pgo-fixture(?:\s|$)", output
-            )
+            or evidence is None
+            or not evidence.marker
+            or not evidence.fixture
         ):
             raise ValueError(
                 "negative fixture did not prove forbidden-dependency rejection"
@@ -56,7 +45,78 @@ def stage_result(name, status, output):
     return dict(name=name, result="PASS")
 
 
-def run(mode, base=None, head="HEAD"):
+def terminate(process):
+    """Stop only the stage process group this runner started."""
+    if process.poll() is not None:
+        return
+    for sig, wait in ((signal.SIGTERM, 15), (signal.SIGKILL, None)):
+        try:
+            os.killpg(process.pid, sig)
+        except ProcessLookupError:
+            return
+        try:
+            process.wait(timeout=wait)
+            return
+        except subprocess.TimeoutExpired:
+            continue
+
+
+def execute(name, command, logdir, verbose):
+    """Run one stage: complete private log, concise console, bounded failure tail."""
+    log_path = logdir / (name + ".log")
+    recorder = output.StageRecorder(
+        name, log_path, verbose, evidence=name == "stock-contamination-negative"
+    )
+    started = output.announce(name)
+    with log_path.open("w") as log:
+        log.write(json.dumps(command) + "\n")
+        log.flush()
+        process = subprocess.Popen(
+            command,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            errors="replace",
+            start_new_session=True,
+        )
+        try:
+            recorder.consume(process.stdout, log)
+            status = process.wait()
+        except BaseException:
+            terminate(process)
+            raise
+        finally:
+            process.stdout.close()
+    try:
+        result = stage_result(name, status, recorder.evidence)
+    except ValueError:
+        output.finish(name, started, "FAIL")
+        print(recorder.failure_report(), file=sys.stderr)
+        raise
+    output.finish(name, started, "PASS")
+    return result
+
+
+def acquire_lock(commit, mode):
+    """Serialize validation of the same commit and mode; concurrent admission fails closed."""
+    directory = receipts.metadata() / "locks"
+    directory.mkdir(parents=True, exist_ok=True)
+    handle = (directory / f"{commit}-{mode}.lock").open("w")
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        raise ValueError(
+            f"another validation of {commit[:12]} in mode {mode} is already running"
+        ) from None
+    return handle
+
+
+def on_sigterm(signum, frame):
+    raise SystemExit(128 + signum)
+
+
+def run(mode, base=None, head="HEAD", verbose=False):
     fast = [
         "nix",
         "flake",
@@ -70,8 +130,19 @@ def run(mode, base=None, head="HEAD"):
         "--cores",
         "2",
     ]
+    signal.signal(signal.SIGTERM, on_sigterm)
     if mode == "fast":
-        subprocess.run(fast, check=True)
+        head_commit = receipts.git("rev-parse", "HEAD")
+        lock = acquire_lock(head_commit, "fast")
+        logdir = (
+            receipts.metadata()
+            / "logs"
+            / head_commit
+            / ("fast-" + now().replace(":", "-"))
+        )
+        logdir.mkdir(parents=True, exist_ok=True)
+        execute("fast", fast, logdir, verbose)
+        lock.close()
         return
     receipts.clean()
     source = receipts.identity(head)
@@ -86,18 +157,10 @@ def run(mode, base=None, head="HEAD"):
         paths = subprocess.check_output(
             ["git", "diff", "--no-renames", "--name-only", "-z", base, source["commit"]]
         )
-        selected = json.loads(
-            subprocess.check_output(
-                [
-                    sys.executable,
-                    str(Path(__file__).with_name("validation-targets.py")),
-                    "affected",
-                ],
-                input=paths,
-            )
-        )
+        selected = selector.select(paths.decode().split("\0"), "affected")
     else:
         selected = selector.select([], "full")
+    lock = acquire_lock(source["commit"], mode)
     destination = receipts.receipt_path(mode, source["commit"])
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.unlink(missing_ok=True)
@@ -124,7 +187,7 @@ def run(mode, base=None, head="HEAD"):
         else []
     )
     if mode == "all":
-        targets += receipts.EXTRA
+        targets += selector.EXTRA
     for target in targets:
         name = "desktop" if target.startswith("nixosConfigurations.") else target
         commands.append(
@@ -146,22 +209,11 @@ def run(mode, base=None, head="HEAD"):
                 ],
             )
         )
-    with (logdir / (mode + "-" + started.replace(":", "-") + ".log")).open("w") as log:
-        for name, command in commands:
-            print("Validating " + name, flush=True)
-            log.write(json.dumps(command) + "\n")
-            log.flush()
-            with subprocess.Popen(
-                command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
-            ) as process:
-                output = []
-                for line in process.stdout:
-                    sys.stdout.write(line)
-                    log.write(line)
-                    if name == "stock-contamination-negative":
-                        output.append(line)
-                status = process.wait()
-            data["stages"].append(stage_result(name, status, "".join(output)))
+    logdir = logdir / (mode + "-" + started.replace(":", "-"))
+    logdir.mkdir(parents=True, exist_ok=True)
+    for name, command in commands:
+        data["stages"].append(execute(name, command, logdir, verbose))
+    print("logs: " + str(logdir))
     receipts.clean()
     if receipts.identity("HEAD") != source:
         raise ValueError("source changed during validation")
@@ -170,6 +222,7 @@ def run(mode, base=None, head="HEAD"):
     temporary.write_text(json.dumps(data, indent=2) + "\n")
     os.replace(temporary, destination)
     receipts.require(mode, source["commit"], selector)
+    lock.close()
     print("PASS receipt: " + str(destination))
 
 
@@ -185,6 +238,9 @@ def check_validator_revision(expected):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--verbose", action="store_true", help="stream complete stage output"
+    )
     sub = parser.add_subparsers(dest="mode", required=True)
     for mode in ("fast", "affected", "full", "all"):
         child = sub.add_parser(mode)
@@ -201,10 +257,15 @@ def main():
     if args.mode == "require-receipt":
         receipts.require(args.required, args.commit, selector, args.base)
     else:
-        run(args.mode, getattr(args, "base", None), getattr(args, "head", "HEAD"))
+        run(
+            args.mode,
+            getattr(args, "base", None),
+            getattr(args, "head", "HEAD"),
+            args.verbose,
+        )
 
 
-if __name__ == "__main__":
+def entry():
     try:
         main()
     except (
