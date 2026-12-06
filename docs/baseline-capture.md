@@ -1,5 +1,7 @@
 # Capturing workstation state
 
+The collector records evidence without activating the system or starting stress tests.
+
 From the repository root:
 
 ```bash
