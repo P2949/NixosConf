@@ -37,6 +37,7 @@ class Repository:
             Path(__file__).with_name("rules.json").read_text()
         )
         self.files = inventory.source_files(self.root)
+        self.hygiene_paths = inventory.all_paths(self.root)
         self._set = set(self.files)
         self._dirs = {"."}
         for name in self.files:
@@ -332,7 +333,7 @@ HYGIENE_ALLOWED_PREFIXES = (
 def hygiene(repo):
     """REPO001: no committed caches, results, secrets, receipts or scratch material."""
     findings = []
-    for name in repo.files:
+    for name in repo.hygiene_paths:
         if name.startswith(HYGIENE_ALLOWED_PREFIXES):
             continue
         for pattern, what in HYGIENE_PATHS:
@@ -348,6 +349,9 @@ def hygiene(repo):
                     )
                 )
                 break
+    for name in repo.files:
+        if name.startswith(HYGIENE_ALLOWED_PREFIXES):
+            continue
         if name.endswith(
             (".nix", ".py", ".sh", ".md", ".json", ".toml")
         ) and PRIVATE_KEY.search(repo.text(name)):

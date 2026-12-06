@@ -153,32 +153,52 @@ def cmd_files(args):
 
 
 def python_imports(repo, path):
-    """Resolve Python imports that name repository files; unresolved names are not repository edges."""
+    """Resolve Python imports that name repository files; unresolved names are not repository edges.
+
+    `from package import name` also resolves `name` as a submodule (aliases included), so the
+    individual implementation files appear, not just the package's __init__.py.
+    """
     tree = ast.parse(repo.text(path))
     base = os.path.dirname(path)
     search = [base, "scripts", "packages/proton", ""]
+
+    def locate(root, parts):
+        candidate = "/".join(p for p in [root, *parts] if p)
+        for option in (candidate + ".py", candidate + "/__init__.py"):
+            if repo.exists(option):
+                return option
+        return None
+
+    def first(roots, parts):
+        for root in roots:
+            option = locate(root, parts)
+            if option:
+                return option
+        return None
+
     found = []
     for node in ast.walk(tree):
-        names = []
         if isinstance(node, ast.Import):
-            names = [(a.name, 0) for a in node.names]
+            for alias in node.names:
+                option = first(search, alias.name.split("."))
+                if option:
+                    found.append((node.lineno, alias.name, option))
         elif isinstance(node, ast.ImportFrom):
-            names = [((node.module or ""), node.level)]
-        for name, level in names:
-            parts = name.split(".") if name else []
-            roots = [base] if level else search
-            if level > 1:
-                roots = [os.path.dirname(base)] * 1
-            for root in roots:
-                candidate = "/".join(p for p in [root, *parts] if p)
-                for option in (candidate + ".py", candidate + "/__init__.py"):
-                    if repo.exists(option):
-                        found.append((node.lineno, name or ".", option))
-                        break
-                else:
+            roots = [base] if node.level else search
+            for _ in range(node.level - 1):
+                roots = [os.path.dirname(root) for root in roots]
+            parts = node.module.split(".") if node.module else []
+            dots = "." * node.level + (node.module or "")
+            option = first(roots, parts)
+            if option:
+                found.append((node.lineno, dots or ".", option))
+            for alias in node.names:
+                if alias.name == "*":
                     continue
-                break
-    return found
+                option = first(roots, [*parts, alias.name])
+                if option:
+                    found.append((node.lineno, f"{dots}.{alias.name}".lstrip("."), option))
+    return sorted(set(found))
 
 
 def cmd_imports(args):

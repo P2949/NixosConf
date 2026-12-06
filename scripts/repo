@@ -6,6 +6,6 @@ root=$(cd "$(dirname "$0")/.." && pwd)
 export PYTHONDONTWRITEBYTECODE=1
 export PYTHONPATH="$root/scripts"
 if command -v python3 >/dev/null 2>&1; then
-    exec python3 -m repository.run "$@"
+    exec python3 -P -m repository.run "$@"
 fi
-exec nix shell --no-write-lock-file --inputs-from "$root" nixpkgs#python3 --command python3 -m repository.run "$@"
+exec nix shell --no-write-lock-file --inputs-from "$root" nixpkgs#python3 --command python3 -P -m repository.run "$@"

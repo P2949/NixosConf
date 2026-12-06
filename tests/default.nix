@@ -28,7 +28,7 @@ let
           ''
             cd "$src"
             export PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$src/scripts"
-            python -m repository check ${name} .
+            python -P -m repository check ${name} .
             touch "$out"
           ''
       )
@@ -39,6 +39,7 @@ let
             src = repoSource;
             nativeBuildInputs = [
               pkgs.python3
+              pkgs.git
               pkgs.ruff
             ];
           }

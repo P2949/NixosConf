@@ -75,7 +75,9 @@ let
     text = ''
       export PYTHONDONTWRITEBYTECODE=1
       export PYTHONPATH=${../scripts}
-      exec ${pkgs.python3}/bin/python3 -m validation "$@"
+      # -P: never put the working directory on sys.path, so a checkout-local module cannot shadow the
+      # pinned implementation in the Nix store.
+      exec ${pkgs.python3}/bin/python3 -P -m validation "$@"
     '';
   };
 in
@@ -93,6 +95,34 @@ in
         validation.fastChecks
         optimization.fastChecks
         {
+          # The packaged validator and proton-lab wrappers must run the pinned implementation even when
+          # the working directory holds modules of the same name (python -P drops it from sys.path).
+          entry-point-isolation =
+            let
+              lab = pkgs.callPackage ../packages/proton/lab.nix {
+                protonPackages = { };
+                mesa = null;
+                mesa32 = null;
+                manifestOverride = pkgs.writeText "empty-manifest.json" "{}";
+              };
+            in
+            pkgs.runCommand "check-entry-point-isolation" { } ''
+              mkdir shadow && cd shadow
+              for module in validation lab; do
+                mkdir "$module"
+                : > "$module/__init__.py"
+                echo 'print("SHADOWED")' > "$module/__main__.py"
+              done
+              ${validationDriver}/bin/nixosconf-validation --help > validator.out
+              ${lab}/bin/proton-lab --help > lab.out
+              if grep -q SHADOWED validator.out lab.out; then
+                echo "a working-directory module shadowed a packaged entry point" >&2
+                exit 1
+              fi
+              grep -q "Canonical local validation" validator.out
+              grep -q "Private, isolated Proton experiments" lab.out
+              touch "$out"
+            '';
           # Evaluate explicit integration targets without building their dependencies.
           integration-evaluation =
             let
@@ -114,7 +144,10 @@ in
             checkNames = builtins.attrNames baseChecks ++ [ "validation-catalogue-integrity" ];
             inherit packageNames;
           };
-          pkgs.runCommand "check-validation-catalogue-integrity" { } ''
+          # The loader rejects unreachable or misclassified targets (domains, tiers, ordering,
+          # expectation classes); importing the selector runs it on the shipped catalogue.
+          pkgs.runCommand "check-validation-catalogue-integrity" { nativeBuildInputs = [ pkgs.python3 ]; } ''
+            PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=${../scripts} python -P -c "import validation.selection"
             touch "$out"
           '';
       }

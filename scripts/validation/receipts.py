@@ -1,6 +1,8 @@
 """Local exact-source receipt format and admission checks."""
 
+from contextlib import contextmanager
 from datetime import datetime
+import fcntl
 import hashlib
 import json
 from pathlib import Path
@@ -45,6 +47,30 @@ def receipt_path(mode, commit):
     return metadata() / "receipts" / commit / (mode + ".json")
 
 
+def lock_path(commit, mode):
+    return metadata() / "locks" / f"{commit}-{mode}.lock"
+
+
+@contextmanager
+def admission_lock(commit, mode):
+    """Shared lock for reading a receipt; fails closed while a qualification holds the exclusive one.
+
+    A qualifier takes the exclusive lock before it removes the previous receipt, so an admission
+    that holds the shared lock either finishes before the qualifier starts or is refused.
+    """
+    path = lock_path(commit, mode)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValueError(
+                f"validation of {commit[:12]} in mode {mode} is in progress; "
+                "its receipt cannot be admitted"
+            ) from None
+        yield
+
+
 RECEIPT_KEYS = {
     "schema_version",
     "source_ref",
@@ -77,11 +103,22 @@ def unique_object(pairs):
     return result
 
 
-def require(mode, commit, selector, expected_base=None):
+def require(mode, commit, selector, expected_base=None, qualifying=False):
+    """Admit a receipt. `qualifying` is for the qualifier verifying its own fresh receipt while it
+    holds the exclusive lock; every other caller reads under the shared admission lock."""
     if mode not in {"affected", "full", "all"}:
         raise ValueError("invalid receipt mode")
     if mode != "affected" and expected_base is not None:
         raise ValueError("an expected base applies only to affected receipts")
+    if qualifying:
+        return _require(mode, commit, selector, expected_base)
+    clean()
+    resolved = git("rev-parse", "--verify", commit + "^{commit}")
+    with admission_lock(resolved, mode):
+        return _require(mode, commit, selector, expected_base)
+
+
+def _require(mode, commit, selector, expected_base=None):
     clean()
     expected = identity(commit)
     data = json.loads(
