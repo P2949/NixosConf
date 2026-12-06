@@ -243,7 +243,9 @@ class HygieneAndContractTests(unittest.TestCase):
                 ["add", "-A", "-f"],
                 ["commit", "-q", "-m", "x"],
             ):
-                subprocess.run(["git", "-C", str(directory), *command], check=True, env=env)
+                subprocess.run(
+                    ["git", "-C", str(directory), *command], check=True, env=env
+                )
         config = copy.deepcopy(BASE_RULES)
         config["exceptions"] = []
         config["unresolvedBaseline"] = []
