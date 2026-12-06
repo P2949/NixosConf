@@ -251,7 +251,51 @@ class CatalogueTests(unittest.TestCase):
         def output_prefix_mismatch(d):
             by_id(d, "workstation-smoke")["output"] = "checks.workstation-smoke"
 
+        def swapped_integration_output(d):
+            # The runner builds `#<id>`; ids pointing at each other's outputs would build the
+            # wrong derivation while every prefix check still passed.
+            ordinary = by_id(d, "proton-lab-package")
+            required = by_id(d, "workstation-smoke")
+            ordinary["output"], required["output"] = (
+                required["output"],
+                ordinary["output"],
+            )
+
+        def swapped_extra_outputs(d):
+            first, second = by_id(d, "aarch64-binfmt"), by_id(d, "distributed-builds")
+            first["output"], second["output"] = second["output"], first["output"]
+
+        def expected_failure_on_another_extra(d):
+            by_id(d, "aarch64-binfmt")["expected"] = "expected-failure"
+
+        def negative_stage_expected_to_pass(d):
+            by_id(d, "stock-contamination-negative")["expected"] = "pass"
+
+        def negative_stage_not_last(d):
+            negative, other = (
+                by_id(d, "stock-contamination-negative"),
+                by_id(d, "aarch64-binfmt"),
+            )
+            negative["order"], other["order"] = other["order"], negative["order"]
+
+        def negative_stage_missing(d):
+            d["targets"] = [
+                t for t in d["targets"] if t["id"] != "stock-contamination-negative"
+            ]
+
+        def negative_stage_demoted_from_extra(d):
+            negative = by_id(d, "stock-contamination-negative")
+            negative.update(tier="explicit", kind="explicit")
+            del negative["order"]
+
         for mutate in (
+            swapped_integration_output,
+            swapped_extra_outputs,
+            expected_failure_on_another_extra,
+            negative_stage_expected_to_pass,
+            negative_stage_not_last,
+            negative_stage_missing,
+            negative_stage_demoted_from_extra,
             unknown_domain,
             integration_without_domain,
             domain_on_a_check,
@@ -282,6 +326,11 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(set(ci.select([], "full")["targets"]), declared)
         extras = [t["id"] for t in data["targets"] if t["tier"] == "extra"]
         self.assertEqual(sorted(ci.EXTRA), sorted(extras))
+        # The runner builds `#<id>`: every executed id must be exactly its declared output.
+        outputs = {t["id"]: t["output"] for t in data["targets"]}
+        for name in [*ci.select([], "full")["targets"], *ci.EXTRA]:
+            self.assertEqual(outputs[name], "packages." + name)
+        self.assertEqual(ci.EXTRA[-1], ci.NEGATIVE_STAGE)
 
     def test_shipped_catalogue_is_valid_and_complete_per_kind(self):
         data = ci.load_catalogue()

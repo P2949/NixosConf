@@ -21,6 +21,10 @@ KIND_TIER = {
     "image": "none",
 }
 DOMAINS = {"storage", "optimization", "workstation"}
+# The one extra stage whose build must fail. The runner records its rejection evidence and the
+# receipt verifier requires it to be the last stage of `all`, so the catalogue may not move it,
+# duplicate the semantics onto another target or omit it.
+NEGATIVE_STAGE = "stock-contamination-negative"
 EXPECTED_BY_TIER = {
     "expected-failure": {"extra"},
     "fails-on-productive-source": {"explicit"},
@@ -37,6 +41,10 @@ def check_target(target):
     prefix = "checks." if target["kind"] == "check" else "packages."
     if not target["output"].startswith(prefix) or target["output"] == prefix:
         raise ValueError(f"output must be {prefix}NAME for a {target['kind']}: {name}")
+    # The runner builds `#<id>` for integration and extra targets, so for those the id must be the
+    # output name. Non-executable aliases (tier none, explicit tools) may differ.
+    if target["tier"] in {"integration", "extra"} and target["output"] != prefix + name:
+        raise ValueError(f"id must equal the built output {prefix}NAME: {name}")
     domains = target["domains"]
     if target["tier"] == "integration":
         if not domains or not set(domains) <= DOMAINS:
@@ -51,6 +59,10 @@ def check_target(target):
     if expected != "pass" and target["tier"] not in EXPECTED_BY_TIER[expected]:
         raise ValueError(
             f"expected {expected} is unsupported in tier {target['tier']}: {name}"
+        )
+    if (expected == "expected-failure") != (name == NEGATIVE_STAGE):
+        raise ValueError(
+            f"only {NEGATIVE_STAGE} is an expected failure, and it must be one: {name}"
         )
     if "order" in target and target["tier"] != "extra":
         raise ValueError(f"only extra stages are ordered: {name}")
@@ -75,6 +87,13 @@ def load_catalogue(path=CATALOGUE):
         range(1, len(orders) + 1)
     ):
         raise ValueError("extra stages need unique consecutive integer orders from 1")
+    negative = [t for t in data["targets"] if t["id"] == NEGATIVE_STAGE]
+    if (
+        len(negative) != 1
+        or negative[0]["tier"] != "extra"
+        or negative[0]["order"] != len(orders)
+    ):
+        raise ValueError(f"{NEGATIVE_STAGE} must be the last extra stage")
     return data
 
 

@@ -64,7 +64,7 @@ Tests and their derivations remain authoritative in `tests/default.nix` and
 `flake.nix`. The [catalogue](../scripts/validation/catalogue.json) classifies every flake check and
 package (kind, tier, domain, purpose); selection in `scripts/validation/selection.py` derives its
 storage, optimization and workstation sets and the ordered extra stages from it, and
-`validation-catalogue-integrity` (VAL001) rejects drift between the catalogue and the flake outputs and, through the catalogue loader, targets no mode would run: unknown or missing integration domains, wrong kind/tier pairs, extra stages without consecutive orders, unsupported expectation classes.
+`validation-catalogue-integrity` (VAL001) rejects drift between the catalogue and the flake outputs and, through the catalogue loader, targets no mode would run: unknown or missing integration domains, wrong kind/tier pairs, extra stages without consecutive orders, unsupported expectation classes. Executed targets (integration and extra) must have an id equal to the output the runner builds (`#<id>`; non-executable aliases such as `proton-lab-package` may differ), and `stock-contamination-negative` is the only expected failure and must be the last extra stage, as the runner and receipt verifier assume.
 Explicit tools such as the interactive recovery VM and the control-identity gate are catalogued with
 tier `explicit` and never run by the ordinary modes.
 The control-identity gate passes only on the frozen source (lock hash, nixpkgs revision and exact
