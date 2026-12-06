@@ -103,6 +103,54 @@ class SelectionTests(unittest.TestCase):
                 self.assertTrue(result["desktop"])
 
 
+class ClassificationTests(unittest.TestCase):
+    def test_unknown_paths_fail_closed_instead_of_selecting_nothing(self):
+        for path in ["mystery/file.bin", "newdir/x.nix", "Makefile"]:
+            with self.subTest(path=path):
+                result = ci.select([path], "affected")
+                self.assertTrue(result["desktop"])
+                self.assertTrue(ci.STORAGE <= set(result["targets"]))
+                self.assertEqual(ci.classify(path)["kind"], "unknown")
+
+    def test_explicit_exclusions_fast_only_and_extra_qualification(self):
+        for path in [
+            "docs/status.md",
+            "docs/baselines/x/evidence.json",
+            "AGENTS.md",
+            "optimization/results/r.json",
+        ]:
+            self.assertEqual(ci.classify(path)["kind"], "excluded", path)
+            self.assertFalse(ci.select([path], "affected")["integration"])
+        for path in [".gitignore", "statix.toml", "scripts/check-markdown-links.py"]:
+            self.assertEqual(ci.classify(path)["kind"], "fast-only", path)
+            self.assertEqual(ci.select([path], "affected")["targets"], [])
+        self.assertEqual(
+            ci.classify("tests/system-models/immutable-etc.nix")["kind"],
+            "extra-qualification",
+        )
+        self.assertIn("all", ci.classify("images/diagnostic.nix")["reason"])
+
+    def test_markdown_outside_documentation_is_not_assumed_inert(self):
+        self.assertNotEqual(ci.classify("modules/core/NOTES.md")["kind"], "excluded")
+        self.assertTrue(ci.select(["modules/core/NOTES.md"], "affected")["desktop"])
+
+    def test_proton_sources_and_tests_select_the_smoke_and_desktop(self):
+        for path in [
+            "packages/proton/lab/cli.py",
+            "tests/packages/proton/test_lab.py",
+            "scripts/proton-lab",
+        ]:
+            result = ci.select([path], "affected")
+            self.assertIn("workstation-smoke", result["targets"], path)
+
+    def test_explanation_uses_the_selector_classification(self):
+        paths = ["hosts/desktop/persistence.nix", "docs/status.md"]
+        rows = ci.explain(paths)
+        self.assertEqual([r["path"] for r in rows], paths)
+        self.assertEqual(rows[0]["kind"], "selected")
+        self.assertEqual(rows[1]["kind"], "excluded")
+
+
 class CatalogueTests(unittest.TestCase):
     """The catalogue reproduces the original stage membership and order independently."""
 

@@ -24,6 +24,8 @@
         pkgs.pkg-config
         pkgs.python3
         pkgs.ruff
+        pkgs.git
+        pkgs.ripgrep
       ];
     };
 

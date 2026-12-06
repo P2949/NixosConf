@@ -104,7 +104,7 @@ in
         ''
           cd "$src"
           export PYTHONDONTWRITEBYTECODE=1
-          shellcheck scripts/validate scripts/setup-local-validation .githooks/pre-commit .githooks/pre-push
+          shellcheck scripts/validate scripts/setup-local-validation scripts/repo .githooks/pre-commit .githooks/pre-push
           ruff format --no-cache --check scripts/validation tests/validation
           ruff check --no-cache scripts/validation tests/validation
           python scripts/validation/policy.py .
@@ -113,6 +113,27 @@ in
           python tests/validation/test_hooks.py
           python tests/validation/test_output.py
           python tests/validation/test_policy.py
+          touch "$out"
+        '';
+
+    repo-discovery =
+      pkgs.runCommand "check-repo-discovery"
+        {
+          src = repoSource;
+          nativeBuildInputs = [
+            pkgs.python3
+            pkgs.git
+            pkgs.ruff
+            pkgs.shellcheck
+          ];
+        }
+        ''
+          cd "$src"
+          export PYTHONDONTWRITEBYTECODE=1
+          shellcheck scripts/repo
+          ruff format --no-cache --check tests/discovery
+          ruff check --no-cache tests/discovery
+          python tests/discovery/test_repo.py
           touch "$out"
         '';
 

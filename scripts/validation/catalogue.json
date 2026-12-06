@@ -980,6 +980,15 @@
       "domains": [],
       "expected": "pass",
       "purpose": "Architecture rule fixtures, lint and format"
+    },
+    {
+      "id": "repo-discovery",
+      "output": "checks.repo-discovery",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "scripts/repo discovery fixtures, lint and shellcheck"
     }
   ]
 }

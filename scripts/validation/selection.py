@@ -43,72 +43,152 @@ EXTRA = [
 ]
 
 
+BROAD_FILES = {
+    "flake.nix",
+    "flake.lock",
+    "tests/default.nix",
+    "scripts/local-ci.py",
+    "tests/test_ci_targets.py",
+}
+BROAD_PREFIXES = (
+    ".github/",
+    "scripts/validation-",
+    "scripts/validation/",
+    "scripts/repository/",
+    "scripts/repo",
+    "tests/discovery/",
+    "tests/architecture/",
+    "flake/",
+    "scripts/validate",
+    "scripts/setup-local-validation",
+    ".githooks/",
+    "tests/test_validation_",
+    "tests/validation/",
+    "profiles/",
+    "modules/workstation/",
+    "modules/core/",
+    "modules/compatibility/",
+)
+STORAGE_PREFIXES = (
+    "modules/storage/",
+    "home/p2949/persistence/",
+    "tests/storage/",
+    "images/recovery",
+    "hosts/desktop/storage",
+    "hosts/desktop/ephemeral-root.nix",
+    "hosts/desktop/default.nix",
+    "hosts/desktop/disko",
+    "hosts/desktop/persistence",
+)
+WORKSTATION_PREFIXES = (
+    "home/",
+    "hosts/",
+    "modules/",
+    "tests/workstation/",
+    "profiles/",
+    "packages/gamemode-gpu-profile/",
+    "packages/lact/",
+    "packages/proton/",
+    "tests/packages/",
+    "scripts/proton-lab",
+)
+OPTIMIZATION_PREFIXES = ("optimization/", "tests/build/")
+DESKTOP_PREFIXES = ("hosts/", "home/", "modules/", "profiles/", "packages/", "images/")
+# Documentation and recorded results that no derivation consumes. Markdown elsewhere may be
+# consumed by source, so only these locations are excluded.
+EXCLUDED_FILES = {"AGENTS.md", "CONTRIBUTING.md", "optimization/README.md"}
+EXCLUDED_PREFIXES = ("docs/",)
+EVIDENCE_PREFIXES = ("optimization/results/", "docs/baselines/")
+# Covered completely by the fast checks; no integration build can depend on them.
+FAST_ONLY_FILES = {
+    ".gitignore",
+    "statix.toml",
+    "scripts/check-markdown-links.py",
+    "scripts/nixos-baseline-info.sh",
+    "tests/test_markdown_links.py",
+}
+EXTRA_QUALIFICATION_PREFIXES = (
+    "images/benchmark-appliance",
+    "images/diagnostic",
+    "tests/images/",
+    "tests/system-models/",
+    "tests/build/",
+)
+
+
+def classify(path):
+    """Why a path selects what it does: the single source of truth for selection and explanation."""
+    root_markdown = "/" not in path and path.endswith(".md")
+    if (
+        root_markdown
+        or path in EXCLUDED_FILES
+        or path.startswith(EVIDENCE_PREFIXES)
+        or (path.startswith(EXCLUDED_PREFIXES) and path.endswith(".md"))
+    ):
+        return dict(
+            kind="excluded",
+            reason="documentation or recorded result consumed by no derivation",
+        )
+    if path in FAST_ONLY_FILES:
+        return dict(kind="fast-only", reason="covered by the fast flake checks")
+    broad = path in BROAD_FILES or path.startswith(BROAD_PREFIXES)
+    storage = broad or path.startswith(STORAGE_PREFIXES)
+    workstation = broad or path.startswith(WORKSTATION_PREFIXES)
+    optimization = broad or path.startswith(OPTIMIZATION_PREFIXES)
+    desktop = broad or path.startswith(DESKTOP_PREFIXES)
+    if not (storage or workstation or optimization or desktop):
+        if path.startswith(EXTRA_QUALIFICATION_PREFIXES):
+            return dict(
+                kind="extra-qualification",
+                reason="image or system-model change; qualify with `all`",
+                storage=False,
+                workstation=False,
+                optimization=False,
+                desktop=False,
+            )
+        return dict(
+            kind="unknown",
+            reason="unclassified path selects everything (fail closed)",
+            storage=True,
+            workstation=True,
+            optimization=True,
+            desktop=True,
+        )
+    reason = (
+        "composition, validation or shared input"
+        if broad
+        else "path-selected by directory"
+    )
+    if path.startswith(EXTRA_QUALIFICATION_PREFIXES):
+        reason += "; also qualify with `all`"
+    return dict(
+        kind="broad" if broad else "selected",
+        reason=reason,
+        storage=storage,
+        workstation=workstation,
+        optimization=optimization,
+        desktop=desktop,
+    )
+
+
 def select(paths, mode):
     targets = set()
     if mode not in {"affected", "full"}:
         raise ValueError("invalid validation mode")
     desktop = mode == "full"
     for path in paths:
-        if path.endswith(".md") or path.startswith("optimization/results/"):
+        if not path:
             continue
-        broad = path in {
-            "flake.nix",
-            "flake.lock",
-            "tests/default.nix",
-            "scripts/local-ci.py",
-            "tests/test_ci_targets.py",
-        } or path.startswith(
-            (
-                ".github/",
-                "scripts/validation-",
-                "scripts/validation/",
-                "scripts/repository/",
-                "tests/architecture/",
-                "flake/",
-                "scripts/validate",
-                "scripts/setup-local-validation",
-                ".githooks/",
-                "tests/test_validation_",
-                "tests/validation/",
-                "profiles/",
-                "modules/workstation/",
-                "modules/core/",
-                "modules/compatibility/",
-            )
-        )
-        storage = broad or path.startswith(
-            (
-                "modules/storage/",
-                "home/p2949/persistence/",
-                "tests/storage/",
-                "images/recovery",
-                "hosts/desktop/storage",
-                "hosts/desktop/ephemeral-root.nix",
-                "hosts/desktop/default.nix",
-                "hosts/desktop/disko",
-                "hosts/desktop/persistence",
-            )
-        )
-        if storage:
+        result = classify(path)
+        if result["kind"] in {"excluded", "fast-only", "extra-qualification"}:
+            continue
+        if result["storage"]:
             targets.update(STORAGE)
-        if broad or path.startswith(
-            (
-                "home/",
-                "hosts/",
-                "modules/",
-                "tests/workstation/",
-                "profiles/",
-                "packages/gamemode-gpu-profile/",
-                "packages/lact/",
-            )
-        ):
+        if result["workstation"]:
             targets.add("workstation-smoke")
-        if broad or path.startswith(("optimization/", "tests/build/")):
+        if result["optimization"]:
             targets.update(OPTIMIZATION)
-        if broad or path.startswith(
-            ("hosts/", "home/", "modules/", "profiles/", "packages/", "images/")
-        ):
-            desktop = True
+        desktop = desktop or result["desktop"]
     if mode == "full":
         targets.update(STORAGE | OPTIMIZATION | WORKSTATION)
     return {
@@ -116,6 +196,15 @@ def select(paths, mode):
         "integration": bool(targets),
         "desktop": desktop,
     }
+
+
+def explain(paths, mode="affected"):
+    """Per-path reasons computed with the same classifier as select()."""
+    rows = []
+    for path in paths:
+        if path:
+            rows.append(dict(path=path, **classify(path)))
+    return rows
 
 
 if __name__ == "__main__":
