@@ -1,13 +1,10 @@
-#!/usr/bin/env python3
 """Canonical local validation and exact-commit admission."""
 
 import argparse
 from datetime import datetime, timezone
-import importlib.util
 import json
 import os
 import re
-from pathlib import Path
 import socket
 import subprocess
 import sys
@@ -15,17 +12,8 @@ import sys
 sys.dont_write_bytecode = True
 
 
-def module(name):
-    spec = importlib.util.spec_from_file_location(
-        name, Path(__file__).with_name(name + ".py")
-    )
-    result = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(result)
-    return result
-
-
-receipts = module("validation-receipts")
-selector = module("validation-targets")
+from . import receipts  # noqa: E402
+from . import selection as selector  # noqa: E402
 
 
 def now():
@@ -86,16 +74,7 @@ def run(mode, base=None, head="HEAD"):
         paths = subprocess.check_output(
             ["git", "diff", "--no-renames", "--name-only", "-z", base, source["commit"]]
         )
-        selected = json.loads(
-            subprocess.check_output(
-                [
-                    sys.executable,
-                    str(Path(__file__).with_name("validation-targets.py")),
-                    "affected",
-                ],
-                input=paths,
-            )
-        )
+        selected = selector.select(paths.decode().split("\0"), "affected")
     else:
         selected = selector.select([], "full")
     destination = receipts.receipt_path(mode, source["commit"])
@@ -204,7 +183,7 @@ def main():
         run(args.mode, getattr(args, "base", None), getattr(args, "head", "HEAD"))
 
 
-if __name__ == "__main__":
+def entry():
     try:
         main()
     except (

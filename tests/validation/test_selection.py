@@ -1,15 +1,11 @@
 """Regression coverage for local validation selection decisions."""
 
-import importlib.util
 from pathlib import Path
+import sys
 import unittest
 
-spec = importlib.util.spec_from_file_location(
-    "validation_targets",
-    Path(__file__).resolve().parents[1] / "scripts/validation-targets.py",
-)
-ci = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(ci)
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+from validation import selection as ci  # noqa: E402
 
 
 class SelectionTests(unittest.TestCase):
@@ -74,6 +70,10 @@ class SelectionTests(unittest.TestCase):
             ".githooks/pre-commit",
             ".githooks/pre-push",
             "tests/test_validation_runner.py",
+            "scripts/validation/runner.py",
+            "scripts/validation/selection.py",
+            "tests/validation/test_admission.py",
+            "flake/validation.nix",
             "tests/default.nix",
             "flake.nix",
         ]:

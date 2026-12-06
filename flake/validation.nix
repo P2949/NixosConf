@@ -36,7 +36,9 @@ let
     name = "nixosconf-validation";
     runtimeEnv.NIXOSCONF_VALIDATOR_REV = inputs.self.rev or "dirty";
     text = ''
-      exec ${pkgs.python3}/bin/python3 ${../scripts}/validation-runner.py "$@"
+      export PYTHONDONTWRITEBYTECODE=1
+      export PYTHONPATH=${../scripts}
+      exec ${pkgs.python3}/bin/python3 -m validation "$@"
     '';
   };
 in

@@ -61,7 +61,7 @@ disable remote Nix builders; binary substitutes are allowed. The app pins Python
 and validator source while retaining the host Nix, Git and NixOS-version tools.
 Nix jobs use two cores, with two fast jobs or one integration/build job.
 Tests and their derivations remain authoritative in `tests/default.nix` and
-`flake.nix`; selection lives in `scripts/validation-targets.py`.
+`flake.nix`; selection lives in `scripts/validation/selection.py`.
 
 Successful qualification writes machine-readable PASS receipts under
 `git rev-parse --git-path local-validation`, alongside stage logs. Receipts bind

@@ -22,7 +22,7 @@ def command(args):
     if args.command == "full":
         return [validate, "full"]
     if args.command == "policy":
-        return [sys.executable, str(ROOT / "scripts/validation-policy.py"), str(ROOT)]
+        return [sys.executable, str(ROOT / "scripts/validation/policy.py"), str(ROOT)]
     return [str(ROOT / "scripts/setup-local-validation")]
 
 

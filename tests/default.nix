@@ -37,8 +37,8 @@
         ''
           cd "$src"
           export PYTHONDONTWRITEBYTECODE=1
-          python tests/test_validation_targets.py
-          python tests/test_ci_targets.py
+          python tests/validation/test_selection.py
+          python tests/validation/test_ci_targets.py
           touch "$out"
         '';
 
@@ -51,14 +51,20 @@
             pkgs.git
             pkgs.bash
             pkgs.shellcheck
+            pkgs.ruff
           ];
         }
         ''
           cd "$src"
           export PYTHONDONTWRITEBYTECODE=1
           shellcheck scripts/validate scripts/setup-local-validation .githooks/pre-commit .githooks/pre-push
-          python scripts/validation-policy.py .
-          python tests/test_validation_runner.py
+          ruff format --no-cache --check scripts/validation tests/validation
+          ruff check --no-cache scripts/validation tests/validation
+          python scripts/validation/policy.py .
+          python tests/validation/test_admission.py
+          python tests/validation/test_source_binding.py
+          python tests/validation/test_hooks.py
+          python tests/validation/test_policy.py
           touch "$out"
         '';
 
