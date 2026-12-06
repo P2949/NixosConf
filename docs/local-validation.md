@@ -111,3 +111,19 @@ qualification can run with GitHub unavailable. A cold Nix store may require
 network access to acquire locked inputs or substitutes; dependency acquisition
 is not remote validation. No human validation step decides PASS. Building never
 activates the workstation.
+
+## Trust boundary
+
+Hooks, the candidate-owned validator and the writable receipt directory are consistency controls
+for a sole owner, not independent adversarial boundaries. Anyone who can edit the checkout and Git
+metadata can edit the validator or forge a receipt. Local-only exact-source admission is retained;
+branch protection and the immutable tag rules are neither changed nor investigated here.
+
+An *external local trusted publisher* is a design option, not a requirement and not provisioned: a
+separate restricted account or VM that fetches the exact candidate commit, validates it with a
+validator whose policy and credentials the candidate cannot edit, and publishes the receipt itself.
+It would remain local-only, with no hosted or remote validation service. Adopt it only if the threat
+model changes; until then document, do not simulate, its guarantees.
+
+Objective violations (architecture rules, catalogue integrity, formatting, links) are hard gates.
+Subjective measures from `scripts/repo report-quality` are advisory only.
