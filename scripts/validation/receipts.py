@@ -192,7 +192,7 @@ def _require(mode, commit, selector, expected_base=None):
         raise ValueError("receipt has incomplete or failed stages")
     for stage in results:
         keys = {"name", "result"}
-        if stage["name"] == "stock-contamination-negative":
+        if stage["name"] == selector.NEGATIVE_STAGE:
             keys |= {"expected_failure", "exit_code", "diagnostic"}
         if (
             set(stage) != keys
