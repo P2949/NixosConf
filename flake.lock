@@ -161,16 +161,16 @@
     "stutter": {
       "flake": false,
       "locked": {
-        "lastModified": 1796594388,
-        "narHash": "sha256-VTo8U29nNfBOq2UMxo5g12CQbDBC2jziVBGGGgDQKQo=",
+        "lastModified": 1796601773,
+        "narHash": "sha256-/UEtHvnmY9aWF34VKNrCdV/02VO4Urvt/mIPJULcR64=",
         "ref": "refs/heads/feat/system-wide-autotune",
-        "rev": "2db546f0f8af359a00775bcdf765bccfd37e7945",
-        "revCount": 2310,
+        "rev": "ddd0cda3f62e619d6ac86bd84dd8b1f05fa4849b",
+        "revCount": 2316,
         "type": "git",
         "url": "file:///home/p2949/Development/stutter"
       },
       "original": {
-        "rev": "2db546f0f8af359a00775bcdf765bccfd37e7945",
+        "rev": "ddd0cda3f62e619d6ac86bd84dd8b1f05fa4849b",
         "type": "git",
         "url": "file:///home/p2949/Development/stutter"
       }
