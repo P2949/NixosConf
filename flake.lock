@@ -163,16 +163,16 @@
       "locked": {
         "lastModified": 1796674571,
         "narHash": "sha256-SzgpiO+0zbVeN6FM1G3nzglAkXvcuAORB2i51tlP6dY=",
-        "ref": "refs/heads/feat/system-wide-autotune",
+        "owner": "P2949",
+        "repo": "stutter",
         "rev": "44740a331d87e14d56e5e0c0e111818823773649",
-        "revCount": 2327,
-        "type": "git",
-        "url": "file:///home/p2949/Development/stutter"
+        "type": "github"
       },
       "original": {
+        "owner": "P2949",
+        "repo": "stutter",
         "rev": "44740a331d87e14d56e5e0c0e111818823773649",
-        "type": "git",
-        "url": "file:///home/p2949/Development/stutter"
+        "type": "github"
       }
     },
     "zen-browser": {
