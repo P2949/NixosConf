@@ -33,6 +33,9 @@ assert
   builtins.match ".*ExecStart=/nix/store/[a-z0-9]+-stutter autotune .*" units.${controllerUnit}.text
   != null;
 assert builtins.match ".*/home/.*" units.${workerUnit}.text == null;
+# Neither product unit is restarted by an activation.
+assert lib.hasInfix "X-RestartIfChanged=false" units.${workerUnit}.text;
+assert lib.hasInfix "X-RestartIfChanged=false" units.${controllerUnit}.text;
 assert builtins.match ".*@(BINARY|SYSTEMCTL|CONFIG_DIR)@.*" units.${controllerUnit}.text == null;
 # Order: only the root worker starts with the system; it starts the controller after itself.
 assert builtins.elem "stutter-privileged-worker@${username}.service"
