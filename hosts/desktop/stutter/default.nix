@@ -5,6 +5,7 @@
 {
   imports = [
     ./kernels.nix
+    ./stutter-attestation.nix
     ./validation.nix
     ./tools.nix
     ../../../modules/workstation/stutter
@@ -13,9 +14,11 @@
   # Stutter's bounded always-on service (controller as the desktop account plus a root worker).
   # The binary is the release build of the Stutter commit pinned in flake.nix, added to the store
   # with `nix-store --add-fixed sha256` and pinned here by the hash of the file.
+  stutterValidationKernels.enable = true;
+
   services.stutterBounded = {
     enable = true;
-    binarySha256 = "cd9025efff13473b48578067c93161f7c774361d524ed2befab1c4016f487b56";
+    binarySha256 = "f4726a2d727e58cf585c42efe8bc7090418de6185aa759c2cadbb82edd1cbffd";
     # The separately authorized Stutter research control. liveLaunch only selects the composed
     # launch host; a campaign still needs its own consented intent, lease and safe window.
     research = {
