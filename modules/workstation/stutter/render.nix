@@ -34,7 +34,16 @@ in
         else
           template;
     in
-    builtins.replaceStrings [ "@BINARY@" "@SYSTEMCTL@" "@CONFIG_DIR@" ] [ binary systemctl configDir ]
+    builtins.replaceStrings
+      [ "@BINARY@" "@SYSTEMCTL@" "@CONFIG_DIR@" "[Service]\n" ]
+      [
+        binary
+        systemctl
+        configDir
+        # Activating a configuration must not restart a running experiment or its rollback. The
+        # operator restarts these units after settlement, before attesting the running binary.
+        "[Service]\nX-RestartIfChanged=false\n"
+      ]
       withResearch;
 
   # Administrator configuration, the same file `stutter service install` would create.

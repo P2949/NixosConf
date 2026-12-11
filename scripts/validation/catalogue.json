@@ -115,6 +115,15 @@
       "purpose": "Stutter bounded service identity, default-off, order and state marker"
     },
     {
+      "id": "stutter-validation-units",
+      "output": "checks.stutter-validation-units",
+      "kind": "check",
+      "tier": "fast",
+      "domains": [],
+      "expected": "pass",
+      "purpose": "Host validation units declare every pinned product service directive and nothing unlisted"
+    },
+    {
       "id": "stutter-research-config",
       "output": "checks.stutter-research-config",
       "kind": "check",

@@ -215,6 +215,11 @@ in
       inherit pkgs username desktopSystem;
     };
 
+    stutter-validation-units = import ./workstation/stutter/validation-units.nix {
+      inherit pkgs desktopSystem;
+      stutterSource = inputs.stutter;
+    };
+
     stutter-research-config = import ./workstation/stutter/research.nix {
       inherit pkgs username desktopSystem;
     };
