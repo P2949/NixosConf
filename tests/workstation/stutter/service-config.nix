@@ -20,6 +20,12 @@ let
     prefix:
     builtins.filter (entry: entry.directory == "/var/lib/stutter/${prefix}-${username}") persisted;
   tomlText = settings.environment.etc."stutter/autotune-bounded-${username}.toml".text;
+  lines = unit: lib.splitString "\n" units.${unit}.text;
+  # Every occurrence of a directive, so that an added or widened one fails as well as a lost one.
+  directive = unit: name: builtins.filter (lib.hasPrefix "${name}=") (lines unit);
+  hardening =
+    unit: expected:
+    lib.all (name: directive unit name == expected.${name}) (builtins.attrNames expected);
 in
 # Host enablement: the desktop opts in with a pinned 64-hex binary hash.
 assert settings.services.stutterBounded.enable;
@@ -37,6 +43,40 @@ assert builtins.match ".*/home/.*" units.${workerUnit}.text == null;
 assert lib.hasInfix "X-RestartIfChanged=false" units.${workerUnit}.text;
 assert lib.hasInfix "X-RestartIfChanged=false" units.${controllerUnit}.text;
 assert builtins.match ".*@(BINARY|SYSTEMCTL|CONFIG_DIR)@.*" units.${controllerUnit}.text == null;
+# The sandbox comes from the pinned template, so a new pin must not weaken it unnoticed.
+assert hardening workerUnit {
+  User = [ "User=root" ];
+  NoNewPrivileges = [ "NoNewPrivileges=true" ];
+  CapabilityBoundingSet = [
+    "CapabilityBoundingSet=CAP_SYS_NICE CAP_SYS_PTRACE CAP_CHOWN CAP_DAC_OVERRIDE"
+  ];
+  AmbientCapabilities = [ ];
+  ProtectSystem = [ "ProtectSystem=strict" ];
+  ProtectHome = [ "ProtectHome=read-only" ];
+  ReadWritePaths = [ "ReadWritePaths=/sys/fs/cgroup" ];
+  RestrictAddressFamilies = [ "RestrictAddressFamilies=AF_UNIX" ];
+  RestrictNamespaces = [ "RestrictNamespaces=true" ];
+  RuntimeDirectory = [ "RuntimeDirectory=stutter-worker-%i" ];
+  RuntimeDirectoryMode = [ "RuntimeDirectoryMode=0711" ];
+};
+assert hardening controllerUnit {
+  User = [ "User=%i" ];
+  NoNewPrivileges = [ "NoNewPrivileges=true" ];
+  CapabilityBoundingSet = [
+    "CapabilityBoundingSet=CAP_BPF CAP_PERFMON CAP_SYS_RESOURCE CAP_DAC_READ_SEARCH"
+  ];
+  AmbientCapabilities = [
+    "AmbientCapabilities=CAP_BPF CAP_PERFMON CAP_SYS_RESOURCE CAP_DAC_READ_SEARCH"
+  ];
+  ProtectSystem = [ "ProtectSystem=strict" ];
+  ProtectHome = [ "ProtectHome=read-only" ];
+  RuntimeDirectory = [ "RuntimeDirectory=stutter-autotune-%i" ];
+  RuntimeDirectoryMode = [ "RuntimeDirectoryMode=0700" ];
+};
+# The controller is allowed exactly the risk it was qualified for.
+assert lib.any
+  (lib.hasSuffix " --mode apply-medium-risk --allow-medium-risk --auto-focus --focus-source heuristic --preset lightweight")
+  (directive controllerUnit "ExecStart");
 # Order: only the root worker starts with the system; it starts the controller after itself.
 assert builtins.elem "stutter-privileged-worker@${username}.service"
   settings.systemd.targets.multi-user.wants;
