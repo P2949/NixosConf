@@ -19,9 +19,11 @@ from .telemetry import classify, classify_fixture, telemetry_frames
 ROOT = Path.home() / "Development/ProtonExperiments"
 
 
-def capture(command, timeout=20):
+def capture(command, timeout=20, env=None):
     try:
-        p = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(
+            command, capture_output=True, text=True, timeout=timeout, env=env
+        )
         return {
             "command": command,
             "exit_code": p.returncode,
@@ -32,39 +34,60 @@ def capture(command, timeout=20):
         return {"command": command, "exit_code": None, "error": str(e)}
 
 
+# Anything that changes what is run or how it renders: experiment flags, then loader,
+# driver, Vulkan layer and overlay overrides. Display and session variables are not here.
+OVERRIDE_PREFIXES = (
+    "PROTON_",
+    "WINE_",
+    "WAYLANDDRV_",
+    "DXVK_",
+    "VKD3D_",
+    "FSR",
+    "MLFG_",
+    "DXIL_SPIRV_",
+    "WINEDLLOVERRIDES",
+    "UMU_",
+    "STEAM_COMPAT_",
+    "RUNTIMEPATH",
+    "PROTONPATH",
+    "WINEPREFIX",
+    "LD_",
+    "VK_",
+    "ENABLE_",
+    "DISABLE_",
+    "RADV_",
+    "AMD_",
+    "ACO_",
+    "MESA_",
+    "GALLIUM_",
+    "LIBGL_",
+    "__GL",
+    "__EGL",
+    "DRI_",
+    "OBS_",
+    "MANGOHUD",
+    "GAMEMODE",
+    "VKBASALT",
+)
+
+
 def clean_environment(env):
-    # Remove inherited experiment flags, allowing attribution to one case.
-    prefixes = (
-        "PROTON_",
-        "WINE_",
-        "WAYLANDDRV_",
-        "DXVK_",
-        "VKD3D_",
-        "FSR",
-        "MLFG_",
-        "DXIL_SPIRV_",
-        "WINEDLLOVERRIDES",
-        "UMU_",
-        "STEAM_COMPAT_",
-        "RUNTIMEPATH",
-        "PROTONPATH",
-        "WINEPREFIX",
-    )
-    return {k: v for k, v in env.items() if not k.startswith(prefixes)}
+    # Remove inherited overrides, allowing attribution to one case.
+    return {k: v for k, v in env.items() if not k.startswith(OVERRIDE_PREFIXES)}
 
 
-def probe(manifest):
-    checks = {
-        "loader_environment": {
-            k: os.environ.get(k)
-            for k in [
-                "VK_DRIVER_FILES",
-                "VK_ICD_FILENAMES",
-                "MESA_VK_DEVICE_SELECT",
-                "DRI_PRIME",
-            ]
-        }
-    }
+def overrides(env):
+    return {k: v for k, v in sorted(env.items()) if k.startswith(OVERRIDE_PREFIXES)}
+
+
+def nearest_rank(ordered, percent):
+    """The smallest sample that `percent` percent of all samples do not exceed."""
+    return ordered[(len(ordered) * percent + 99) // 100 - 1]
+
+
+def probe(manifest, env=None):
+    env = dict(os.environ) if env is None else env
+    checks = {"loader_environment": overrides(env)}
     for arch, directory in [
         ("64", "/run/opengl-driver"),
         ("32", "/run/opengl-driver-32"),
@@ -98,7 +121,7 @@ def probe(manifest):
         "gamemode": ["gamemoded", "-s"],
     }
     for key, cmd in commands.items():
-        result = capture(cmd)
+        result = capture(cmd, env=env)
         result["status"] = "DETECTED" if result["exit_code"] == 0 else "NOT_TESTED"
         checks[key] = result
     for fork, tool in manifest["tools"].items():
@@ -155,11 +178,19 @@ def prepare_runtime(tool):
     ):
         dest.parent.mkdir(parents=True, exist_ok=True)
         temporary = dest.with_name("steamrt4-copy-" + uuid.uuid4().hex[:8])
-        shutil.copytree(
-            source, temporary, symlinks=True, ignore=shutil.ignore_patterns("var")
-        )
-        (temporary / "umu").symlink_to("_v2-entry-point")
-        temporary.rename(dest)
+        try:
+            shutil.copytree(
+                source, temporary, symlinks=True, ignore=shutil.ignore_patterns("var")
+            )
+            (temporary / "umu").symlink_to("_v2-entry-point")
+            try:
+                temporary.rename(dest)
+            except OSError:
+                # Another run published the first copy; adopt it only if it is there.
+                if not (dest / "toolmanifest.vdf").exists():
+                    raise
+        finally:
+            shutil.rmtree(temporary, ignore_errors=True)
     if (dest / "toolmanifest.vdf").exists():
         return {"UMU_FOLDERS_PATH": str(root), "UMU_RUNTIME_UPDATE": "0"}, {
             "status": "DETECTED",
@@ -228,7 +259,10 @@ def run(manifest, args):
         "target_args": args.target_args,
         "fixture_protocol": args.fixture,
         "prefix": str(prefix),
-        "provenance": probe(manifest),
+        "provenance": probe(manifest, env),
+        "removed_environment": sorted(
+            set(os.environ) - set(clean_environment(os.environ))
+        ),
         "mesa": manifest["mesa"],
         "steam_runtime": runtime_identity,
         "resolution_refresh": capture(["hyprctl", "-j", "monitors"]),
@@ -317,15 +351,15 @@ def run(manifest, args):
         record["frame_times_ms"] = measured
         record["frame_time_source"] = "mangohud_frame_interval"
     frames = record["frame_times_ms"]
-    if frames:
-        ordered = sorted(frames)
+    ordered = sorted(x for x in frames if x > 0)
+    if ordered:
         record["frame_pacing"] = {
-            "samples": len(frames),
-            "mean_ms": statistics.mean(frames),
-            "p50_ms": statistics.median(frames),
-            "p95_ms": ordered[int((len(frames) - 1) * 0.95)],
-            "p99_ms": ordered[int((len(frames) - 1) * 0.99)],
-            "fps": 1000 / statistics.mean(frames),
+            "samples": len(ordered),
+            "mean_ms": statistics.mean(ordered),
+            "p50_ms": statistics.median(ordered),
+            "p95_ms": nearest_rank(ordered, 95),
+            "p99_ms": nearest_rank(ordered, 99),
+            "fps": 1000 / statistics.mean(ordered),
         }
     (directory / "run.json").write_text(json.dumps(record, indent=2))
     print(directory)

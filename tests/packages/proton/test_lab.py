@@ -133,6 +133,12 @@ class ProtonLabTests(unittest.TestCase):
             "MLFG_UPGRADE": "1",
             "WINE_FULLSCREEN_FSR": "1",
             "DXIL_SPIRV_CONFIG": "wmma_rdna3_workaround",
+            "LD_PRELOAD": "overlay.so",
+            "VK_INSTANCE_LAYERS": "VK_LAYER_x",
+            "RADV_PERFTEST": "rt",
+            "MESA_VK_DEVICE_SELECT": "1002:1",
+            "OBS_VKCAPTURE": "1",
+            "ENABLE_VKBASALT": "1",
         }
         self.assertEqual(
             execution.clean_environment(env),
@@ -163,6 +169,47 @@ class ProtonLabTests(unittest.TestCase):
             self.assertEqual(
                 (source / "VERSIONS.txt").read_text(), "runtime-version-123"
             )
+
+    def test_first_runtime_copy_is_adopted_or_leaves_nothing_partial(self):
+        copytree = execution.shutil.copytree
+
+        def lose_the_race(source, temporary, **options):
+            copytree(source, temporary, **options)
+            copytree(source, temporary.with_name("steamrt4"), **options)
+
+        def fail_midway(source, temporary, **options):
+            temporary.mkdir()
+            raise OSError("copy failed")
+
+        for copy, succeeds in [(lose_the_race, True), (fail_midway, False)]:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                source = (
+                    root / ".local/share/Steam/steamapps/common/SteamLinuxRuntime_4"
+                )
+                source.mkdir(parents=True)
+                (source / "toolmanifest.vdf").write_text("runtime")
+                (source / "VERSIONS.txt").write_text("runtime-version-123")
+                (root / "toolmanifest.vdf").write_text('"require_tool_appid" "4183110"')
+                with (
+                    mock.patch.object(execution.Path, "home", return_value=root),
+                    mock.patch.object(execution, "ROOT", root / "workspace"),
+                    mock.patch.object(execution.shutil, "copytree", copy),
+                ):
+                    if succeeds:
+                        _, identity = execution.prepare_runtime({"path": str(root)})
+                        self.assertEqual(identity["status"], "DETECTED")
+                    else:
+                        with self.assertRaises(OSError):
+                            execution.prepare_runtime({"path": str(root)})
+                left = (root / "workspace/runtime/umu").glob("steamrt4-copy-*")
+                self.assertEqual(list(left), [])
+
+    def test_frame_percentiles_use_the_nearest_rank(self):
+        ordered = [10.0] * 8 + [50.0] * 2
+        self.assertEqual(execution.nearest_rank(ordered, 95), 50.0)
+        self.assertEqual(execution.nearest_rank(ordered, 80), 10.0)
+        self.assertEqual(execution.nearest_rank([7.0], 99), 7.0)
 
     def test_launch_results_do_not_imply_feature_success(self):
         self.assertEqual(telemetry.classify(0, False), "PASS")
