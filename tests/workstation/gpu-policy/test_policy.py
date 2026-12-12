@@ -32,7 +32,7 @@ class PolicyTests(unittest.TestCase):
     def test_identity_and_selection(self):
         self.assertEqual(POLICY["version"], 7)
         self.assertEqual(set(POLICY["gpus"]), {GPU})
-        self.assertEqual(set(POLICY["profiles"]), {"Stock", "Daily", "Gaming"})
+        self.assertEqual(set(POLICY["profiles"]), {"Stock", "Daily", "Gaming", "Eff0", "Eff60"})
         self.assertEqual(POLICY["current_profile"], "Stock")
         self.assertIs(POLICY["auto_switch_profiles"], False)
         for profile in POLICY["profiles"].values():
@@ -66,6 +66,17 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(daily.pop("power_profile_mode_index"), 2)
         self.assertEqual(gaming.pop("power_profile_mode_index"), 1)
         self.assertEqual(daily, gaming)
+
+    def test_efficiency_candidates_are_conservative_and_exact(self):
+        # Retain the 238 W cap and custom cooling; automatic level, default power-profile
+        # heuristic, no clock overrides; only the voltage offset differs (never below -60 mV).
+        for name, offset in (("Eff0", 0), ("Eff60", -60)):
+            profile = POLICY["profiles"][name]["gpus"][GPU]
+            expected = gpu_config(True, 1.0)
+            expected.update(power_cap=238.0, voltage_offset=offset, performance_level="auto")
+            self.assertEqual(profile, expected)
+            self.assertNotIn("power_profile_mode_index", profile)
+            self.assertGreaterEqual(profile["voltage_offset"], -60)
 
 
 if __name__ == "__main__":
