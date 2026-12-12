@@ -245,7 +245,8 @@ No cache-backed history workaround is required in the finished configuration.
 | lib/systemd/coredump, pstore, catalog, rfkill, timers, timesync, linger, ephemeral-trees | E/D | Diagnostics/generated runtime state; no imperative lingering users observed |
 | lib/misc, lib/udisks2, lib/private, lib/machines, lib/portables | E | Empty/runtime; containers must be explicitly persisted before future use |
 | lib/lastlog, lib/logrotate.status, db/sudo | E | Login/accounting/log rotation/sudo timestamp state |
-| cache, tmp, spool, log, log/private, log/journal | E | Reset ordinary root-local data; journal explicitly volatile |
+| cache, tmp, spool, log, log/private | E | Reset ordinary root-local data |
+| log/journal | P | Bounded persistent journal (SystemMaxUse 1G, SystemKeepFree 10G, group systemd-journal, mode 2755) so kernel GPU-health evidence survives a reboot (GPU incident review G1); ordinary directory, never a subvolume |
 | empty, lock, run, .updated | D/E | System-managed directory/runtime symlinks/marker |
 
 Upstream tmpfiles ordinarily creates machines/portables/var-tmp as Btrfs

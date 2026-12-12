@@ -125,7 +125,9 @@ pkgs.testers.runNixOSTest {
     machine.reboot()
     machine.wait_for_unit("multi-user.target", timeout=600)
     machine.succeed("test ! -e /reconstruction-local && test -e /persist/reconstruction-persistent")
-    machine.fail("journalctl --no-pager --grep=ephemeral-journal-probe")
+    # GPU remediation G1: the journal is persistent and bounded, so the previous boot stays readable.
+    machine.succeed("mountpoint /var/log/journal")
+    machine.succeed("journalctl -b -1 --no-pager --grep=ephemeral-journal-probe")
     for path in ["/home/${username}/undeclared-proof", "/var/tmp/undeclared-proof"]:
         machine.succeed(f"test ! -e {path}")
     for path in ["/home/${username}/Documents/persistent-proof", "/var/lib/nixos/persistent-proof", "/var/lib/nixos-optimization/persistent-proof"]:

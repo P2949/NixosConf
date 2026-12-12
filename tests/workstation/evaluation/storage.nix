@@ -1,4 +1,4 @@
-# Storage and retained state: topology, recovery authority, persistence allow-lists, volatile logs.
+# Storage and retained state: topology, recovery authority, persistence allow-lists, persistent journal.
 {
   pkgs,
   config,
@@ -52,5 +52,6 @@ assert pkgs.lib.all (path: !(builtins.elem path homeDirectories)) [
 ];
 assert builtins.elem "/var/lib/systemd/random-seed" systemFiles;
 assert !(builtins.elem ".local/share" homeDirectories);
-assert config.services.journald.storage == "volatile";
+assert config.services.journald.storage == "persistent";
+assert builtins.elem "/var/log/journal" systemDirectories;
 true

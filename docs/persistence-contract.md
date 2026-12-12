@@ -29,7 +29,8 @@ previously discarded data.
 | `/var/lib/NetworkManager` | Persisted directory with boot-only runtime cleanup | Stable key/internal configuration; leases, timestamps and seen-bssids discarded normally |
 | `/var/lib/bluetooth` | Persisted directory, declared mode 0700 | Pairing identity/trust |
 | `/var/lib/btrfs` | Persisted directory | Scrub history/progress |
-| Logs/journal/coredumps, `/var/cache`, `/var/tmp`, undeclared service state | Ephemeral | Journal storage explicitly volatile |
+| Logs/coredumps, `/var/cache`, `/var/tmp`, undeclared service state | Ephemeral | Coredumps and ordinary logs reset with the root |
+| `/var/log/journal` | Persistent | Bounded (1G / 10G free) so kernel GPU-health evidence survives a reboot |
 | `/persist/secrets/p2949-password-hash` | Private persistent source | Declarative account authentication; no secrets in Git |
 | SSH host keys | Declare persistence before enabling sshd | Stable server identity; sshd currently undeclared |
 | `/etc` outside declarations, `/root`, ordinary `/srv` outside declared persistent mounts, `/tmp`, ordinary `/usr` mutable state | Ephemeral/reconstructed | Required new state needs an explicit audit/declaration |

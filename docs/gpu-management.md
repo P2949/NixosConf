@@ -115,3 +115,14 @@ test is needed; retain it until newer known-good generations make it unnecessary
 
 Keep the existing automated coverage. Additional automatic LACT rules,
 supervisors, periodic health loggers and thermal rollback daemons are not needed.
+
+## GPU remediation baseline (2026-12-12)
+
+After the November GPU hang incidents the desktop boots into **Stock** (factory 340 W, 0 mV, Automatic
+performance level, `BOOTUP_DEFAULT` firmware mode), not Daily. The tuned Daily and Gaming definitions are
+preserved unchanged for later owner use. The GameMode GPU hook is disabled
+(`programs.gamemode.gpuProfile.enable = false`) so a game cannot silently select the tuned Gaming profile.
+The History matters: every ring timeout since 2026-10-21 (Unreal twice, vkmark on 2026-11-06, Cyberpunk on
+2026-11-15) occurred under Manual performance level with the POWER_SAVING firmware mode; the qualification
+of 2026-10-19/20 and the Automatic control were fault-free. Stock reverts both that and the undervolt.
+Revert this section only after the owner has reviewed the remediation dossier.

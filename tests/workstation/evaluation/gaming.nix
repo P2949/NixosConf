@@ -76,14 +76,11 @@ assert builtins.elem "gpu-lact-config-seed.service" config.systemd.services.lact
 assert builtins.elem config.hardware.lactPolicy.source seed.restartTriggers;
 assert builtins.elem config.hardware.lactPolicy.source
   config.systemd.services.lactd.restartTriggers;
-assert pkgs.lib.hasInfix "current_profile: Daily\n" gpuPolicy;
+assert pkgs.lib.hasInfix "current_profile: Stock\n" gpuPolicy;
 assert pkgs.lib.hasInfix "auto_switch_profiles: false\n" gpuPolicy;
 assert pkgs.lib.hasInfix "  Stock:\n" gpuPolicy;
 assert pkgs.lib.hasInfix "  Daily:\n" gpuPolicy;
 assert pkgs.lib.hasInfix "  Gaming:\n" gpuPolicy;
-assert config.programs.gamemode.gpuProfile.enable;
-assert pkgs.lib.hasSuffix "/bin/gamemode-gpu-profile start"
-  config.programs.gamemode.settings.custom.start;
-assert pkgs.lib.hasSuffix "/bin/gamemode-gpu-profile end"
-  config.programs.gamemode.settings.custom.end;
+assert !config.programs.gamemode.gpuProfile.enable;
+assert !(config.programs.gamemode.settings ? custom);
 true

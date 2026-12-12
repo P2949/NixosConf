@@ -36,9 +36,10 @@ Disk swap remains configured. IRQ balancing and zram are disabled. No
 experimental swappiness, dirty-page, THP, NUMA or scheduler tuning is declared.
 Retain kernel-selected NVMe scheduling and the declared Btrfs policy.
 Maintenance should run outside benchmark intervals. Root, home and ordinary
-var are disposable; journald uses volatile storage. Runtime journal sizing uses systemd defaults. The ineffective persistent size
-knobs were removed in the separate volatile-journal policy change. The existing
-90-day upper time bound remains within a boot; reboot discards the journal.
+var are disposable. From the GPU remediation change the journal is persistent and bounded
+(SystemMaxUse=1G, SystemKeepFree=10G, SystemMaxFileSize=128M, SyncIntervalSec=15s) so a GPU reset
+followed by a reboot leaves its kernel lines; the 90-day upper time bound still applies. This is a
+deliberate departure from the volatile-journal benchmark control (see below).
 
 ## Build environment and graphics
 
@@ -75,3 +76,9 @@ journal correction: ineffective persistent sizing settings were removed. No
 compiler, cooling, CPU-power, package-input or persistence change was included.
 Experiments record their actual control source, inputs and closure identities;
 qualification and benchmark control are distinct historical environments.
+
+## GPU remediation journal change
+
+The journal is persistent and bounded from the GPU incident remediation (2026-12-12). It is a
+deliberate difference from the volatile-journal benchmark control, made so that kernel GPU-health
+evidence is not erased by a restart. No compiler, cooling, CPU-power or package-input change is part of it.

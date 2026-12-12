@@ -90,5 +90,5 @@ profiles:
         performance_level: manual
         power_profile_mode_index: 1
         voltage_offset: -120
-current_profile: Daily
+current_profile: Stock
 auto_switch_profiles: false

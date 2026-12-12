@@ -67,14 +67,30 @@
           directory = "/var/lib/stutter/worker-${username}";
           mode = "0700";
         }
+        # Kernel health evidence: GPU hang/reset lines must outlive a reboot, otherwise a reset that
+        # is followed by a restart erases its own record (GPU incident review G1). Ordinary
+        # directory, bounded by the journald limits below; never a nested Btrfs subvolume.
+        {
+          directory = "/var/log/journal";
+          user = "root";
+          group = "systemd-journal";
+          mode = "2755";
+        }
         # NetworkManager atomically creates its identity key, so persist the
         # enclosing directory and discard its known disposable children at boot.
         "/var/lib/NetworkManager"
       ];
     };
 
-    # Logs/coredumps live on the reset root; journal storage uses runtime memory.
-    services.journald.storage = "volatile";
+    # Logs and coredumps live on the reset root, except the journal: it is persisted (bounded) so
+    # kernel GPU-health evidence survives a reboot. A hard lockup can still lose final messages.
+    services.journald.storage = "persistent";
+    services.journald.extraConfig = ''
+      SystemMaxUse=1G
+      SystemKeepFree=10G
+      SystemMaxFileSize=128M
+      SyncIntervalSec=15s
+    '';
 
     systemd.tmpfiles.rules = lib.mkIf config.boot.ephemeralBtrfsRoot.enable [
       "r! /var/lib/NetworkManager/*.lease - - - -"
