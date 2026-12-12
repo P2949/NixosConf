@@ -13,6 +13,7 @@ let
         services.stutterBounded.research = {
           enable = lib.mkForce false;
           liveLaunch = lib.mkForce false;
+          childFunnel = lib.mkForce false;
         };
       }
     ];
@@ -81,15 +82,13 @@ assert lib.hasInfix "research_live_launch = true"
 assert !moduleDefault.config.services.stutterBounded.research.liveLaunch;
 assert !(lib.hasInfix "research_live_launch" settings);
 assert lib.hasInfix "research_live_launch = true" liveSettings;
-# The child-study funnel is a separate switch, off unless explicitly enabled (including on the
-# desktop), emitted only beside live launch, and refused without it.
+# The child-study funnel is a separate switch, off by module default, enabled explicitly by the research desktop, emitted only
+# beside live launch, and refused without it. Enabling it grants no launch authority: every campaign still needs its own intent.
 assert !moduleDefault.config.services.stutterBounded.research.childFunnel;
-assert !desktopSystem.config.services.stutterBounded.research.childFunnel;
+assert desktopSystem.config.services.stutterBounded.research.childFunnel;
 assert !(lib.hasInfix "research_child_funnel" liveSettings);
-assert
-  !(lib.hasInfix "research_child_funnel"
-    desktopSystem.config.environment.etc."stutter/autotune-bounded-${username}.toml".text
-  );
+assert lib.hasInfix "research_child_funnel = true"
+  desktopSystem.config.environment.etc."stutter/autotune-bounded-${username}.toml".text;
 assert lib.hasInfix "research_child_funnel = true" funnelSettings;
 assert funnelWithoutLiveAssertion != null && !funnelWithoutLiveAssertion.assertion;
 # The immutable dispatcher is placed in /etc only when live launch is enabled, and Steam's package
