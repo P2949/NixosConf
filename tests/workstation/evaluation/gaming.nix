@@ -76,7 +76,7 @@ assert builtins.elem "gpu-lact-config-seed.service" config.systemd.services.lact
 assert builtins.elem config.hardware.lactPolicy.source seed.restartTriggers;
 assert builtins.elem config.hardware.lactPolicy.source
   config.systemd.services.lactd.restartTriggers;
-assert pkgs.lib.hasInfix "current_profile: Stock\n" gpuPolicy;
+assert pkgs.lib.hasInfix "current_profile: Eff0\n" gpuPolicy;
 assert pkgs.lib.hasInfix "auto_switch_profiles: false\n" gpuPolicy;
 assert pkgs.lib.hasInfix "  Stock:\n" gpuPolicy;
 assert pkgs.lib.hasInfix "  Daily:\n" gpuPolicy;

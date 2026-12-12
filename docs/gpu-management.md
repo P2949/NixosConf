@@ -126,3 +126,15 @@ The History matters: every ring timeout since 2026-10-21 (Unreal twice, vkmark o
 2026-11-15) occurred under Manual performance level with the POWER_SAVING firmware mode; the qualification
 of 2026-10-19/20 and the Automatic control were fault-free. Stock reverts both that and the undervolt.
 Revert this section only after the owner has reviewed the remediation dossier.
+
+### Efficient configuration selected after remediation (2026-12-12)
+
+The desktop now boots into **Eff0**: 238 W power cap, **0 mV** voltage offset, no clock offsets,
+Automatic performance level, `BOOTUP_DEFAULT` firmware mode and the custom fan curve. `Eff60` (−60 mV) is
+kept as a measured, unselected candidate; Stock remains the factory diagnostic control, selectable with
+`lact cli profile set Stock`. Daily and Gaming stay as unchanged historical profiles; the GameMode GPU hook
+remains disabled. Measured against Stock on the Cyberpunk built-in benchmark (3440x1440, proton-em-11):
+about −8 % average fps, −30 % power, −32 % energy per run and about 25 °C lower junction temperature.
+One unexplained hard system stop occurred during an Eff0 run (see the remediation dossier); it is not
+attributed to the GPU or excluded from it. A long-running `gamemoded` user daemon can keep a stale hook
+after a switch: restart it (`systemctl --user restart gamemoded`) or reboot.

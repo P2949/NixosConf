@@ -33,7 +33,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(POLICY["version"], 7)
         self.assertEqual(set(POLICY["gpus"]), {GPU})
         self.assertEqual(set(POLICY["profiles"]), {"Stock", "Daily", "Gaming", "Eff0", "Eff60"})
-        self.assertEqual(POLICY["current_profile"], "Stock")
+        self.assertEqual(POLICY["current_profile"], "Eff0")
         self.assertIs(POLICY["auto_switch_profiles"], False)
         for profile in POLICY["profiles"].values():
             self.assertEqual(set(profile), {"gpus"})

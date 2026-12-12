@@ -134,5 +134,5 @@ profiles:
         power_cap: 238.0
         performance_level: auto
         voltage_offset: -60
-current_profile: Stock
+current_profile: Eff0
 auto_switch_profiles: false

@@ -98,7 +98,7 @@ vmPkgs.testers.runNixOSTest {
       machine.wait_for_unit("lactd.service")
       machine.succeed("test -f /etc/lact/config.yaml && test ! -L /etc/lact/config.yaml")
       machine.succeed("test $(stat -c %a /etc/lact/config.yaml) = 600")
-      machine.succeed("grep -Fx 'current_profile: Stock' /etc/lact/config.yaml")
+      machine.succeed("grep -Fx 'current_profile: Eff0' /etc/lact/config.yaml")
       seed_invocation = machine.succeed("systemctl show gpu-lact-config-seed -p InvocationID --value").strip()
       machine.succeed("systemctl restart lactd.service")
       assert machine.succeed("systemctl show gpu-lact-config-seed -p InvocationID --value").strip() == seed_invocation, "daemon restart must not rerun boot seed"
