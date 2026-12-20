@@ -5,6 +5,7 @@
     ./browser.nix
     ./appearance.nix
     ./hyprland.nix
+    ./idle.nix
     ./waybar.nix
     ./notifications.nix
     ./fuzzel.nix
