@@ -14,7 +14,7 @@ input here and the Bevy toolchain is not installed system-wide.
   ephemeral root. Credentials, `bin` and advisory databases are deliberately not kept.
   See `ephemeral-state-audit.md`.
 - Persistence of `~/.local/share/zed` (mode 0700): extensions, workspace DB with trust decisions and
-  debug adapters, observed in a real Zed run. `~/.config/zed` stays read-only Home Manager state.
+  debug adapters, observed in a real Zed run. Only `~/.config/zed/settings.json` is a read-only Home Manager store symlink; the rest of `~/.config/zed` (for example themes) is ephemeral and writable, and `~/.config/zed` as a whole is not persisted.
 
 ## Not provided here
 
