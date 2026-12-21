@@ -4,6 +4,7 @@
   imports = [
     ./android.nix
     ./blender.nix
+    ./zed.nix
     ./unreal.nix
     ./unity.nix
   ];
