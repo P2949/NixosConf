@@ -27,7 +27,7 @@ let
   validationKernelVersions = [
     config.boot.kernelPackages.kernel.modDirVersion
     validationKernels.stutter-kernel-6-12.configuration.boot.kernelPackages.kernel.modDirVersion
-    validationKernels.stutter-kernel-7-2.configuration.boot.kernelPackages.kernel.modDirVersion
+    validationKernels.stutter-kernel-7-3.configuration.boot.kernelPackages.kernel.modDirVersion
   ];
   # Force toplevel evaluation (including NixOS assertions) for both boot
   # policies. Discard the string context so CI does not build either closure.
@@ -37,7 +37,7 @@ let
       persistentRoot = config.specialisation.persistent-root.configuration.system.build.toplevel.drvPath;
       stutterKernel612 =
         validationKernels.stutter-kernel-6-12.configuration.system.build.toplevel.drvPath;
-      stutterKernel72 = validationKernels.stutter-kernel-7-2.configuration.system.build.toplevel.drvPath;
+      stutterKernel73 = validationKernels.stutter-kernel-7-3.configuration.system.build.toplevel.drvPath;
       stateVersion = config.system.stateVersion;
     }
   );

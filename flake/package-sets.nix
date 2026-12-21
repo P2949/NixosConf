@@ -1,4 +1,5 @@
-# Package-set construction: stable pkgs, unstable pkgs and the graphics-only Mesa set.
+# Package-set construction: stable pkgs and unstable pkgs. `pkgsMesa` is the stable set:
+# nixos-26.11 ships Mesa newer than the retired 26.2.6 backport.
 { inputs, system }:
 let
   pkgs = inputs.nixpkgs.legacyPackages.${system};
@@ -11,8 +12,5 @@ in
     config.allowUnfree = true;
   };
 
-  pkgsMesa = import ../packages/mesa {
-    inherit pkgs;
-    nixpkgsMesa = inputs.nixpkgs-mesa;
-  };
+  pkgsMesa = pkgs;
 }

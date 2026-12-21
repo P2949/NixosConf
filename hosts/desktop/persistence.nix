@@ -74,7 +74,7 @@
     };
 
     # Logs/coredumps live on the reset root; journal storage uses runtime memory.
-    services.journald.storage = "volatile";
+    services.journald.settings.Journal.Storage = "volatile";
 
     systemd.tmpfiles.rules = lib.mkIf config.boot.ephemeralBtrfsRoot.enable [
       "r! /var/lib/NetworkManager/*.lease - - - -"
