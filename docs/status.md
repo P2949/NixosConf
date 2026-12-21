@@ -12,11 +12,12 @@ Productive NixOS 26.05 is accepted after the stable refresh and Impermanence
 compatibility update. Keep this runtime and its package/input pins stable until
 a concrete correctness or security issue requires a change.
 
-The NixOS/Home Manager 26.11 migration is externally release-gated: require the
-Nixpkgs `26.11` tag, the `nixos-26.11` branch and Home Manager's `release-26.11`
-branch. A preliminary release branch alone is insufficient. After release,
-qualify the migration with exact-source local validation and two physical
-reboot/root-reset cycles, keeping both compatibility state versions at 26.05.
+The NixOS/Home Manager 26.11 release gate is met (Nixpkgs `26.11` tag, `nixos-26.11` branch and Home Manager's
+`release-26.11` branch exist). Branch `feat/nixos-26.11` moves `nixpkgs` and `home-manager` to those refs, retires
+the `nixpkgs-mesa` backport (26.11 ships Mesa 26.3.2) and keeps `liquidctl-pr886` (26.11 ships liquidctl 1.16.0 without
+Commander Core fw2 support). Acceptance remains: exact-source local validation and two physical
+reboot/root-reset cycles, verifying `ephemeral-root-reset`, `commander-core`, `cpu-package-power-limit` (125 W) and
+`lactd` (`Daily`/`Gaming` on `1002:7550`), keeping both compatibility state versions at 26.05.
 
 New optimization measurements are paused until migration acceptance, a review
 of stable versus unstable productive dependencies, a new frozen 26.11 control
@@ -26,7 +27,7 @@ and control identities as historical evidence.
 ## Proton compatibility and Mesa
 
 The [Proton integration](proton.md) adds four independently selected tools and
-a graphics-only Mesa 26.2.6 backport for both architectures. The combined
+Mesa 26.2.6 (a graphics-only backport on 26.05, retired in favour of the stable 26.11 Mesa). The combined
 generation booted once; native Vulkan 64/32, GL/EGL, the four Proton tools,
 Gamescope, MangoHud, Blender Vulkan rendering and isolated Unreal Vulkan
 startup passed physical smoke tests. Steam discovers all four alongside Valve

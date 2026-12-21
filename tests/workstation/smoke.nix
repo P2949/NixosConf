@@ -23,10 +23,7 @@ vmPkgs.testers.runNixOSTest {
     ];
     _module.args = {
       inherit inputs username pkgsUnstable;
-      pkgsMesa = import ../../packages/mesa {
-        pkgs = vmPkgs;
-        nixpkgsMesa = inputs.nixpkgs-mesa;
-      };
+      pkgsMesa = vmPkgs;
     };
     # Match the harness's immutable package configuration to the real profile.
     nixpkgs.config = lib.mkForce vmPkgs.config;

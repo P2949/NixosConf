@@ -7,11 +7,9 @@ Select a tool per game in Steam's Compatibility settings. Valve's installed
 Proton remains available. Installation does not replace game launch settings,
 prefixes, libraries or shader caches.
 
-The desktop's graphics packages backport Mesa 26.2.6 from the separate exact
-`nixpkgs-mesa` input onto the stable package set for both architectures. Direct
-use of that input's Mesa fails to load on the 26.05 ABI because its LLVM requires
-GLIBC_2.44. The backport retains the stable compiler and runtime dependencies. The system and Home Manager remain on
-26.05; other existing inputs and package selections remain unchanged.
+The desktop's graphics packages use the stable nixos-26.11 Mesa (26.3.2) for both architectures; the earlier
+Mesa 26.2.6 backport and its `nixpkgs-mesa` input were retired with the 26.11 migration. The system and Home
+Manager follow 26.11; both compatibility state versions remain 26.05.
 
 ```console
 proton-lab inventory
@@ -86,7 +84,7 @@ RDNA4 does not require RDNA3 WMMA or old RDNA2 Vulkan-layer workarounds.
 Unavailable games, controllers and compositor protocols are NOT_TESTED or
 UNSUPPORTED with reasons, never inferred operational from environment flags.
 
-Physical acceptance used the RX 9070 XT on Mesa 26.2.6 with both architectures.
+Physical acceptance on 26.05 used the RX 9070 XT on the Mesa 26.2.6 backport (since retired) with both architectures.
 All four tools rendered DX11 fixtures through XWayland and Wine-Wayland;
 focus, compositor-delivered keyboard input and fullscreen round trips were
 checked with owned test windows. This does not establish physical-controller,
@@ -131,7 +129,7 @@ workstation needs this retained source; future public downloading is not promise
 
 Retain the previous bootable system generation when preparing the combined
 candidate. Select it in the boot menu if graphics fail. To undo the integration
-in source, revert the feature's package registrations and Mesa selection,
+in source, revert the feature's package registrations,
 validate and build before preparing another generation. Do not delete game
 prefixes, reset GPU tuning, change kernel flags or upgrade channels to mask a
 failed probe. Private checkpoint records identify the accepted old and candidate
