@@ -38,7 +38,9 @@ summary = subprocess.run(
     capture_output=True,
     text=True,
 ).stdout
-marking = re.search(r"GC_mark_some:\s+Hash:.*?Function count: (\d+)", summary, re.DOTALL)
+marking = re.search(
+    r"GC_mark_some:\s+Hash:.*?Function count: (\d+)", summary, re.DOTALL
+)
 if marking is None or int(marking.group(1)) == 0:
     raise ValueError("profile does not cover the identified GC marking code")
 (output / "profile-summary.txt").write_text(summary)
