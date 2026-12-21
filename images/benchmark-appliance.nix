@@ -21,6 +21,7 @@
     version = "1";
   };
   image.repart = {
+    enable = true;
     compression.enable = false;
     # libblkid cannot identify an erofs with 512-byte blocks, so udev never marked the verity
     # device ready and the initrd timed out waiting for /dev/mapper/usr. 4 KiB blocks are the
