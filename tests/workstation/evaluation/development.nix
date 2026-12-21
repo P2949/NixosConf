@@ -30,6 +30,9 @@ assert zed.package == pkgsUnstable.zed-editor;
 assert zed.userSettings.disable_ai;
 assert !zed.userSettings.vim_mode;
 assert zed.userSettings.load_direnv == "shell_hook";
+assert zed.userSettings.telemetry.diagnostics == false;
+assert zed.userSettings.telemetry.metrics == false;
+assert zed.userSettings.auto_update == false;
 assert
   zed.extensions == [
     "nix"

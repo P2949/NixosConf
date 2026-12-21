@@ -1,4 +1,3 @@
-| .local/share/zed | M | Zed 1.22 extensions, workspace database (including Restricted Mode trust decisions) and debug adapters, observed in a real run (about 1 MB fresh); retained privately so extensions are not reinstalled and projects are not re-trusted every boot. Logs and hang traces inside it are small and not split out. Settings are read-only Home Manager state and `.config/zed` is not persisted |
 # Ephemeral state audit
 
 Initial inventory 2026-10-08; finalized storage policy 2026-10-09 on
@@ -136,6 +135,7 @@ and [Unreal directory structure](https://dev.epicgames.com/documentation/unreal-
 | .cache/mo2-lint | E | Regenerable downloads and logs |
 | share/Google | P/R | Private stable parent for Android Studio plugins/user data and consent settings; `.cache/Google` remains ephemeral |
 | share/PrismLauncher | M | Private account/settings, instances/worlds/mods and customization remain authoritative P; assets/libraries remain retained R. Observed root cache/feed and launcher logs are disposable E with reboot-proven reset-root mounts; final post-reboot gameplay acceptance is recorded in the [accepted PR #16](https://github.com/P2949/NixosConf/pull/16). Meta, translations, metacache and other children remain retained until separately classified; no launcher-managed Java directory was observed. |
+| share/zed | M | Zed 1.22 extensions, workspace database (including Restricted Mode trust decisions) and debug adapters, observed in a real run (about 1 MB fresh); retained privately so extensions are not reinstalled and projects are not re-trusted every boot. Logs and hang traces inside it are small and not split out. Only `.config/zed/settings.json` is a read-only Home Manager store symlink; the rest of `.config/zed` is ephemeral and writable, and `.config/zed` as a whole is not persisted |
 | share/keyrings | P | Future desktop credential stores, private mode; absent initially |
 | share/Trash | P | Potentially recoverable user files, retained conservatively |
 | share/applications, share/icons/hicolor | P | User/game launchers and icons |
