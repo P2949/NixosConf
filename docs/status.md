@@ -110,3 +110,10 @@ The [Facter hardware comparison](development/system-models.md#facter-hardware-co
 is complete. Its inferred policy did not justify replacing the curated hardware
 configuration; raw reports and closure receipts remain private.
 VM results do not replace physical acceptance.
+
+## 26.11 Stutter binary
+
+The previous pinned Stutter binary (`6922c7c6`) had the 26.05 glibc-2.42 store path as its ELF interpreter and cannot
+run on 26.11. The 26.11 branch pins a local rebuild of the same source revision (`9cfca635`, `cargo build --release -p
+stutter` in Stutter's dev shell with `nixpkgs` overridden to this repository's 26.11 lock; interpreter glibc 2.44, hash
+`178b1507…`). It is a local, non-upstream-attested build and needs the physical acceptance cycles before it is trusted.
