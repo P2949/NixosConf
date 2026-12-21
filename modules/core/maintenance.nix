@@ -8,9 +8,7 @@
     options = "--delete-older-than 30d";
   };
 
-  services.journald.extraConfig = ''
-    MaxRetentionSec=90day
-  '';
+  services.journald.settings.Journal.MaxRetentionSec = "90day";
 
   systemd.coredump.settings.Coredump = {
     Storage = "external";

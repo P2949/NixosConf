@@ -37,7 +37,6 @@ vmPkgs.testers.runNixOSTest {
     };
     programs.gamemode.gpuProfile.enable = true;
     boot.ephemeralBtrfsRoot.enable = lib.mkForce false;
-    boot.initrd.systemd.enable = true;
     fileSystems."/persist" = {
       device = "none";
       fsType = "tmpfs";

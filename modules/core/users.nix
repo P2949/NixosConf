@@ -47,7 +47,5 @@
 
   # User systemd services do not inherit PAM limits, so configure
   # the user manager independently.
-  systemd.user.extraConfig = ''
-    DefaultLimitNOFILE=65536:524288
-  '';
+  systemd.user.settings.Manager.DefaultLimitNOFILE = "65536:524288";
 }

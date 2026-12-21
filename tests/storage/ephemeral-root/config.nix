@@ -9,7 +9,6 @@ let
     modules = [
       ../../../modules/storage/ephemeral-btrfs-root
       {
-        boot.initrd.systemd.enable = true;
         boot.loader.grub.devices = [ "nodev" ];
         boot.ephemeralBtrfsRoot.enable = true;
         fileSystems."/" = {
@@ -26,11 +25,6 @@ let
   accepted = module: (builtins.tryEval (evaluate module).system.build.toplevel.drvPath).success;
 
   invalidCases = [
-    {
-      name = "non-systemd-initrd";
-      module.boot.initrd.systemd.enable = lib.mkForce false;
-      message = "boot.ephemeralBtrfsRoot requires a systemd initrd.";
-    }
     {
       name = "non-btrfs-root";
       module.fileSystems."/".fsType = lib.mkForce "ext4";
@@ -160,7 +154,6 @@ assert lib.assertMsg (accepted {
 }) "Leading slash in root subvol= option rejected";
 assert lib.assertMsg (accepted {
   boot.ephemeralBtrfsRoot.enable = lib.mkForce false;
-  boot.initrd.systemd.enable = lib.mkForce false;
   fileSystems."/".fsType = lib.mkForce "ext4";
   fileSystems."/".options = lib.mkForce [ "defaults" ];
 }) "Disabled module interfered with persistent root";

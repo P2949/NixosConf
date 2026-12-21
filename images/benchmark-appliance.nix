@@ -46,7 +46,6 @@
   };
   boot = {
     loader.grub.enable = false;
-    initrd.systemd.enable = true;
     initrd.availableKernelModules = [
       "virtio_pci"
       "virtio_blk"

@@ -3,7 +3,6 @@
 {
   imports = [ ../../modules/storage/ephemeral-btrfs-root ];
 
-  boot.initrd.systemd.enable = true;
   boot.ephemeralBtrfsRoot.enable = true;
 
   # Three physical reset trials passed before adopting this default.

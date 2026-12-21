@@ -14,7 +14,6 @@ let
             enable = true;
             espReserveBytes = 256 * 1024 * 1024;
           };
-          boot.initrd.systemd.enable = true;
           fileSystems."/" = {
             device = "/dev/fixture-root";
             fsType = "btrfs";
