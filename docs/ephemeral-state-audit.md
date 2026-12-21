@@ -197,9 +197,12 @@ copies below those mountpoints must be pruned after physical acceptance.
   Common/Analytics, and embedded-browser render/HTTP/code/dictionary caches
   disappear. Web storage/cookies in the apparent webcache directory remain;
   deleting that whole directory could lose sign-in state.
-- Steam: appcache, depotcache, logs, avatars, embedded-browser render/HTTP/code
-  caches, temporary downloads/install staging and message caches disappear.
-  Never discard compatdata: Proton prefixes may contain saves and settings.
+- Steam: appcache/httpcache, appcache/avatarcache, depotcache, logs, avatars,
+  embedded-browser render/HTTP/code caches, temporary downloads/install staging
+  and message caches disappear. appcache/appinfo.vdf and packageinfo.vdf are
+  retained (R, 2026-12-21): with `WantsOfflineMode` set, an empty cache made
+  Steam time out waiting for library data after every boot and never reach the
+  library. They are small and refresh when online. Never discard compatdata: Proton prefixes may contain saves and settings.
   Library manifests remain writable inside the retained library parent.
 - Prism Launcher: first real Fabric and separate vanilla26.3 worlds were joined
   and saved. Root `cache/feed/feed.xml` and launcher logs are observed disposable

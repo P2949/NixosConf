@@ -129,7 +129,10 @@
   {
     parent = ".local/share/Steam";
     children = [
-      "appcache"
+      # appcache itself is retained: appinfo.vdf/packageinfo.vdf are the offline
+      # start cache. Only its regenerable HTTP/avatar children reset.
+      "appcache/httpcache"
+      "appcache/avatarcache"
       "depotcache"
       "logs"
       "config/avatarcache"

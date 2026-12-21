@@ -18,6 +18,18 @@ in
 assert topologyValid;
 assert builtins.elem "Development" homeDirectories;
 assert builtins.elem ".local/share/Steam" homeDirectories;
+# Steam's appcache holds the offline-start package/app info; only its regenerable children reset.
+assert
+  let
+    steamReset = builtins.concatLists (
+      map (entry: entry.children) (
+        builtins.filter (entry: entry.parent == ".local/share/Steam") (
+          import ../../../home/p2949/persistence/ephemeral-directories.nix
+        )
+      )
+    );
+  in
+  !(builtins.elem "appcache" steamReset) && builtins.elem "appcache/httpcache" steamReset;
 # Intentional workstation recovery authority must survive generic hardening.
 assert builtins.elem username config.nix.settings.trusted-users;
 assert builtins.any (
