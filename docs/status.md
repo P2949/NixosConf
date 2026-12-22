@@ -12,12 +12,18 @@ Productive NixOS 26.05 is accepted after the stable refresh and Impermanence
 compatibility update. Keep this runtime and its package/input pins stable until
 a concrete correctness or security issue requires a change.
 
-The NixOS/Home Manager 26.11 release gate is met (Nixpkgs `26.11` tag, `nixos-26.11` branch and Home Manager's
-`release-26.11` branch exist). Branch `feat/nixos-26.11` moves `nixpkgs` and `home-manager` to those refs, retires
-the `nixpkgs-mesa` backport (26.11 ships Mesa 26.3.2) and keeps `liquidctl-pr886` (26.11 ships liquidctl 1.16.0 without
-Commander Core fw2 support). Acceptance remains: exact-source local validation and two physical
-reboot/root-reset cycles, verifying `ephemeral-root-reset`, `commander-core`, `cpu-package-power-limit` (125 W) and
-`lactd` (`Daily`/`Gaming` on `1002:7550`), keeping both compatibility state versions at 26.05.
+Three states are distinct; do not read one as another.
+
+- **Source on `main`:** NixOS and Home Manager 26.11 are merged, with the `nixpkgs-mesa` backport retired (26.11
+  ships Mesa 26.3.2) and `liquidctl-pr886` kept (26.11 ships liquidctl 1.16.0 without Commander Core fw2 support).
+- **Running deployment:** not `main`. The workstation runs the research line on NixOS 26.05 (generation 169,
+  commit `81aecdf`). Integrating 26.11 into that line is a source change only until it is activated.
+- **Physical acceptance of 26.11:** pending. It needs two physical reboot/root-reset cycles, verifying
+  `ephemeral-root-reset`, `commander-core`, `cpu-package-power-limit` (125 W), `lactd` on `1002:7550` with the
+  profile the activated line declares (research line: `Eff0`; `main`: `Daily`, with `Gaming` through GameMode)
+  and both `stutter` bounded services. Both compatibility state versions stay at 26.05.
+
+The accepted productive baseline remains NixOS 26.05 until that acceptance.
 
 New optimization measurements are paused until migration acceptance, a review
 of stable versus unstable productive dependencies, a new frozen 26.11 control
@@ -37,7 +43,7 @@ fixture measurements, not game-performance or input-latency claims. Automatic
 HDR was unavailable in the tested compositor/output state; GE's forced HDR
 swapchain presented, but end-to-end HDR output remains unproved. Controller,
 multi-monitor and game-dependent FSR4/MLFG results are not inferred from flags.
-Existing 26.05 pins, Stutter and optimization controls remain in place.
+Stutter pins and optimization controls were unchanged by the Proton integration.
 
 ## Storage and recovery
 
@@ -114,6 +120,6 @@ VM results do not replace physical acceptance.
 ## 26.11 Stutter binary
 
 The previous pinned Stutter binary (`6922c7c6`) had the 26.05 glibc-2.42 store path as its ELF interpreter and cannot
-run on 26.11. The 26.11 branch pins a local rebuild of the same source revision (`9cfca635`, `cargo build --release -p
+run on 26.11. `main` pins a local rebuild of the same source revision (`9cfca635`, `cargo build --release -p
 stutter` in Stutter's dev shell with `nixpkgs` overridden to this repository's 26.11 lock; interpreter glibc 2.44, hash
 `178b1507…`). It is a local, non-upstream-attested build and needs the physical acceptance cycles before it is trusted.
