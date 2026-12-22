@@ -47,6 +47,7 @@ let
             cd "$src"
             export PYTHONDONTWRITEBYTECODE=1
             ruff format --no-cache --check scripts/repository tests/architecture
+            # E4,E7,E9,F pins the previous default set: 26.11's ruff widened its defaults.
             ruff check --no-cache --select E4,E7,E9,F scripts/repository tests/architecture
             python tests/architecture/test_rules.py
             python tests/architecture/test_domains.py

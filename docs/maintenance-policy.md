@@ -39,18 +39,13 @@ exception archive are separate from GC-root cleanup and remain retained.
 
 ## Runtime diagnostics
 
-Journal storage is deliberately volatile under `/run/log/journal`. Runtime
-size and keep-free limits use systemd defaults; no explicit RuntimeMaxUse or
-RuntimeKeepFree tuning is introduced. The existing `MaxRetentionSec=90day`
-remains an upper time bound within a boot, subject to runtime size limits;
-it does not promise retention across reboots. Removed SystemMaxUse/SystemKeepFree
-settings applied to persistent journal storage and did not cap this volatile
-journal. Historical disk journals remain separate retained evidence.
+The journal is persistent and bounded (`Storage=persistent`, `SystemMaxUse=1G`, `SystemKeepFree=10G`,
+`SystemMaxFileSize=128M`, `SyncIntervalSec=15s`, set in [the persistence module](../hosts/desktop/persistence.nix)),
+so kernel GPU-health evidence survives a reboot and earlier boots stay listed. A hard lockup can still lose the
+final messages. The existing `MaxRetentionSec=90day` remains an upper time bound, subject to the size limits.
 
-This is a separate maintenance-policy change from the closure-identical cleanup.
-Its system output differs from the immutable baseline because generated
-journald configuration changes. It is an intentional working-stock change, not a replacement qualification
-baseline. Installation is a separate host action.
+The change from the earlier volatile journal makes this line's system output differ from the immutable baseline.
+It is an intentional working-stock change, not a replacement qualification baseline.
 
 External coredumps are root-local and therefore disposable across normal root
 resets. Within a boot, core processing retains a 32 GiB limit, external files

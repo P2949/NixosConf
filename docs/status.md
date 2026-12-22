@@ -15,8 +15,9 @@ Three states are distinct; do not read one as another.
 - **Running deployment:** the research line on NixOS 26.05 (generation 169, commit `81aecdf`: Stutter research
   control plus Bevy tooling). Integrating 26.11 into it is a source change only until it is activated.
 - **Physical acceptance of 26.11:** pending. It needs two physical reboot/root-reset cycles, verifying
-  `ephemeral-root-reset`, `commander-core`, `cpu-package-power-limit` (125 W), `lactd` (`Daily`/`Gaming` on
-  `1002:7550`) and both `stutter` bounded services. Both compatibility state versions stay at 26.05.
+  `ephemeral-root-reset`, `commander-core`, `cpu-package-power-limit` (125 W), `lactd` on `1002:7550` with profile
+  `Eff0`, LACT auto-switch disabled and the GameMode GPU hook disabled, and both `stutter` bounded services. Both
+  compatibility state versions stay at 26.05.
 
 The accepted productive baseline remains NixOS 26.05 until that acceptance.
 
@@ -111,3 +112,13 @@ The [Facter hardware comparison](development/system-models.md#facter-hardware-co
 is complete. Its inferred policy did not justify replacing the curated hardware
 configuration; raw reports and closure receipts remain private.
 VM results do not replace physical acceptance.
+
+## 26.11 Stutter binary
+
+The previous pinned Stutter binary (`6922c7c6`) had the 26.05 glibc-2.42 store path as its ELF interpreter and cannot
+run on 26.11. This line pins a local rebuild of Stutter `511aade7` (`cargo build --release -p stutter --features
+wayland-probe`; interpreter glibc 2.44, hash `fda3f84d…`, recorded in
+[the attestation](../hosts/desktop/stutter/stutter-attestation.json)). `main` pins its own rebuild of `9cfca635`
+(hash `178b1507…`). Both are local, non-upstream-attested builds and need the physical acceptance cycles before they
+are trusted. The embedded BPF object digest (`ac932eaa…`) differs from the 26.05 build of the same source
+(`6522fda0…`) for a reason not yet established, so earlier campaign results are not to be reused with it.
