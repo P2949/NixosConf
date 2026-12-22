@@ -31,8 +31,9 @@
         metrics = false;
       };
       auto_update = false;
-      # rust-analyzer must come from the project's Nix shell on PATH; never
-      # let Zed download a managed copy behind the toolchain's back.
+      # rust-analyzer must come from the project's Nix shell on PATH. Zed 1.22 only gets that PATH
+      # in a trusted workspace whose .envrc has been `direnv allow`ed; without the allow it
+      # silently downloads a managed copy despite the setting below.
       lsp.rust-analyzer.binary.ignore_system_version = false;
     };
   };
