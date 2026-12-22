@@ -26,8 +26,8 @@ assert
   config.home-manager.users.${username}.xdg.mimeApps.defaultApplications."x-scheme-handler/nxm" == [
     "mo2lint_nxm-handler.desktop"
   ];
-assert config.hardware.graphics.package.version == "26.2.6";
-assert config.hardware.graphics.package32.version == "26.2.6";
+assert config.hardware.graphics.package.version == "26.3.2";
+assert config.hardware.graphics.package32.version == "26.3.2";
 assert config.hardware.graphics.enable32Bit;
 assert builtins.length config.programs.steam.extraCompatPackages == 4;
 assert builtins.all (

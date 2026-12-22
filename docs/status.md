@@ -8,15 +8,17 @@ remain in the [history index](history/README.md).
 
 ## Current release and next campaign
 
-Productive NixOS 26.05 is accepted after the stable refresh and Impermanence
-compatibility update. Keep this runtime and its package/input pins stable until
-a concrete correctness or security issue requires a change.
+Three states are distinct; do not read one as another.
 
-The NixOS/Home Manager 26.11 migration is externally release-gated: require the
-Nixpkgs `26.11` tag, the `nixos-26.11` branch and Home Manager's `release-26.11`
-branch. A preliminary release branch alone is insufficient. After release,
-qualify the migration with exact-source local validation and two physical
-reboot/root-reset cycles, keeping both compatibility state versions at 26.05.
+- **Source on `main`:** NixOS and Home Manager 26.11 are merged, with the `nixpkgs-mesa` backport retired (26.11
+  ships Mesa 26.3.2) and `liquidctl-pr886` kept (26.11 ships liquidctl 1.16.0 without Commander Core fw2 support).
+- **Running deployment:** the research line on NixOS 26.05 (generation 169, commit `81aecdf`: Stutter research
+  control plus Bevy tooling). Integrating 26.11 into it is a source change only until it is activated.
+- **Physical acceptance of 26.11:** pending. It needs two physical reboot/root-reset cycles, verifying
+  `ephemeral-root-reset`, `commander-core`, `cpu-package-power-limit` (125 W), `lactd` (`Daily`/`Gaming` on
+  `1002:7550`) and both `stutter` bounded services. Both compatibility state versions stay at 26.05.
+
+The accepted productive baseline remains NixOS 26.05 until that acceptance.
 
 New optimization measurements are paused until migration acceptance, a review
 of stable versus unstable productive dependencies, a new frozen 26.11 control
@@ -26,7 +28,7 @@ and control identities as historical evidence.
 ## Proton compatibility and Mesa
 
 The [Proton integration](proton.md) adds four independently selected tools and
-a graphics-only Mesa 26.2.6 backport for both architectures. The combined
+Mesa 26.2.6 (a graphics-only backport on 26.05, retired in favour of the stable 26.11 Mesa). The combined
 generation booted once; native Vulkan 64/32, GL/EGL, the four Proton tools,
 Gamescope, MangoHud, Blender Vulkan rendering and isolated Unreal Vulkan
 startup passed physical smoke tests. Steam discovers all four alongside Valve
@@ -36,7 +38,7 @@ fixture measurements, not game-performance or input-latency claims. Automatic
 HDR was unavailable in the tested compositor/output state; GE's forced HDR
 swapchain presented, but end-to-end HDR output remains unproved. Controller,
 multi-monitor and game-dependent FSR4/MLFG results are not inferred from flags.
-Existing 26.05 pins, Stutter and optimization controls remain in place.
+Stutter pins and optimization controls were unchanged by the Proton integration.
 
 ## Storage and recovery
 

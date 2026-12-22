@@ -32,7 +32,7 @@ in
       ''
         cp ${./merge.py} merge.py
         python -m py_compile merge.py
-        ruff check merge.py
+        ruff check --select E4,E7,E9,F merge.py
         ruff format --check merge.py
         touch "$out"
       '';

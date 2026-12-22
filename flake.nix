@@ -2,15 +2,12 @@
   description = "Main desktop workstation";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
-
-    # Graphics-only package set; the operating system and other packages stay pinned.
-    nixpkgs-mesa.url = "github:NixOS/nixpkgs/3d35ed46b5d9edd6d082d4548d8c738aae9b632a";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

@@ -14,7 +14,6 @@
   networking.hostName = "diagnostic";
   networking.useNetworkd = true;
   networking.useDHCP = lib.mkDefault true;
-  boot.initrd.systemd.enable = true;
   boot.kernelParams = [ "console=ttyS0,115200n8" ];
   # A temporary diagnostic session has no shipped login credential.
   users.allowNoPasswordLogin = true;

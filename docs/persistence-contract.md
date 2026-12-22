@@ -110,8 +110,9 @@ The [granular plan](https://github.com/P2949/NixosConf/blob/nixos-26.05-pre-opti
 retains chronology and private-receipt names. Automated validation permanently
 covers root/home/var reset and persistence, identity, optimization, repeated
 recovery and return-normal. `nix flake check` runs the combined regression;
-`nix build .#granular-impermanence --no-link` runs that same test. Blank-disk reconstruction rejects `@home`/`@var` creation. Final exact-head
-local/CI release validation is distinct from accepted physical migration.
+`nix build .#granular-impermanence --no-link` runs that same test. Blank-disk reconstruction rejects `@home`/`@var` creation. Current validation is local-only
+(`./scripts/validate full` on the exact merge commit); CI records under `docs/baselines/` are historical
+baseline evidence, not a current gate. Either kind of validation is distinct from accepted physical migration.
 
 No private directory contents or secret values belong in this contract.
 Recovery follows the user-selected minimal policy: GitHub/reinstall, separately

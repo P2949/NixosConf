@@ -134,7 +134,9 @@ pkgs.testers.runNixOSTest {
 
         networking.networkmanager.enable = true;
 
-        services.journald.storage = pkgs.lib.mkIf (persistMachineId && !granular) "persistent";
+        services.journald.settings.Journal.Storage = pkgs.lib.mkIf (
+          persistMachineId && !granular
+        ) "persistent";
 
         users.users.tester = {
           isNormalUser = true;
@@ -194,7 +196,6 @@ pkgs.testers.runNixOSTest {
       boot.loader.efi.canTouchEfiVariables = true;
 
       boot.initrd.systemd = {
-        enable = true;
         emergencyAccess = true;
       };
 

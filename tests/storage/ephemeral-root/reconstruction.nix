@@ -137,7 +137,8 @@ pkgs.testers.runNixOSTest {
     assert int(resets) >= 2
     machine.succeed("touch /reconstruction-recovery-local")
     entries = json.loads(machine.succeed("bootctl list --json=short"))
-    recovery = [entry["id"] for entry in entries if "persistent-root" in entry["id"]]
+    # 26.11 names entries by content hash; the specialisation is only in the title.
+    recovery = [entry["id"] for entry in entries if "(persistent-root)" in (entry.get("showTitle") or entry.get("title") or "")]
     assert recovery
     machine.succeed(f"bootctl set-oneshot {shlex.quote(recovery[0])}")
     machine.reboot()

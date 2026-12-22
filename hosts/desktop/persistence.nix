@@ -84,13 +84,13 @@
 
     # Logs and coredumps live on the reset root, except the journal: it is persisted (bounded) so
     # kernel GPU-health evidence survives a reboot. A hard lockup can still lose final messages.
-    services.journald.storage = "persistent";
-    services.journald.extraConfig = ''
-      SystemMaxUse=1G
-      SystemKeepFree=10G
-      SystemMaxFileSize=128M
-      SyncIntervalSec=15s
-    '';
+    services.journald.settings.Journal = {
+      Storage = "persistent";
+      SystemMaxUse = "1G";
+      SystemKeepFree = "10G";
+      SystemMaxFileSize = "128M";
+      SyncIntervalSec = "15s";
+    };
 
     systemd.tmpfiles.rules = lib.mkIf config.boot.ephemeralBtrfsRoot.enable [
       "r! /var/lib/NetworkManager/*.lease - - - -"

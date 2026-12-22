@@ -62,9 +62,9 @@
     },
     {
       "name": "proton",
-      "summary": "Four Proton compatibility tools, Mesa backport, fixtures and the lab CLI",
+      "summary": "Four Proton compatibility tools, fixtures and the lab CLI",
       "entry": "packages/proton/default.nix",
-      "owner": ["packages/proton", "packages/mesa"],
+      "owner": ["packages/proton"],
       "interface": "packages proton-*, proton-lab",
       "checks": ["proton-lab"],
       "tests": ["tests/packages/proton/"],

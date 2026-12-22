@@ -31,6 +31,21 @@ source revision of the templates only; the binary is pinned separately.
 - `/etc/stutter/autotune-bounded-<user>.toml` sets `worker_only_mutation = true`.
 - Only the host sets the hash; the module's default is empty and an assertion requires 64 hex digits.
 
+### 26.11 local rebuilds
+
+A Stutter binary built on 26.05 has a glibc-2.42 store path as its ELF interpreter and cannot run on a 26.11 system,
+so each pinned source revision is rebuilt in Stutter's dev shell with `nixpkgs` overridden to this repository's
+26.11 lock. These are local builds that upstream has not attested.
+
+| Line | Source | 26.05 binary | 26.11 binary |
+| --- | --- | --- | --- |
+| `main` (bounded service) | `9cfca635` | `6922c7c6…` | `178b1507…` |
+| Cyberpunk research (`wayland-probe`) | `511aade7` | `271fbe2a…` | `fda3f84d…` |
+
+The research rebuild used the same rustc and bpf-linker versions, but its BPF object digest is `ac932eaa…`, not the
+26.05 build's `6522fda0…`; the cause has not been established. Treat campaign results tied to the old BPF digest as
+not carrying over until Stutter qualifies the new build. Neither rebuild is physically accepted.
+
 Never normalise the templates across Stutter pins: the worker and controller templates can differ
 between revisions and the unit bytes are intentionally the pinned upstream text.
 
@@ -72,7 +87,7 @@ safe window, and nothing here activates one.
 - With `liveLaunch`, the immutable dispatcher is exposed as `/etc/stutter/research-dispatcher`. It is
   not added to `programs.steam.extraCompatPackages`; placing it in Steam's tool directory is a
   separate verified, reversible operational step.
-- Pin and binary: the `stutter` input pins `ee4302b0a4f0c2c754b97bb85ad21190ac97fc2f`; the binary is
+- Pin and binary: the `stutter` input pins `511aade7bd6376330b93b8d1fb9bc14ef0081238`; the binary is
   the release build of that commit (`cargo build --release -p stutter --features wayland-probe`)
   and its SHA-256 is in `hosts/desktop/stutter/default.nix`.
 

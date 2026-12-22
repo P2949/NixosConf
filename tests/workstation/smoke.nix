@@ -23,10 +23,7 @@ vmPkgs.testers.runNixOSTest {
     ];
     _module.args = {
       inherit inputs username pkgsUnstable;
-      pkgsMesa = import ../../packages/mesa {
-        pkgs = vmPkgs;
-        nixpkgsMesa = inputs.nixpkgs-mesa;
-      };
+      pkgsMesa = vmPkgs;
     };
     # Match the harness's immutable package configuration to the real profile.
     nixpkgs.config = lib.mkForce vmPkgs.config;
@@ -40,7 +37,6 @@ vmPkgs.testers.runNixOSTest {
     };
     programs.gamemode.gpuProfile.enable = true;
     boot.ephemeralBtrfsRoot.enable = lib.mkForce false;
-    boot.initrd.systemd.enable = true;
     fileSystems."/persist" = {
       device = "none";
       fsType = "tmpfs";

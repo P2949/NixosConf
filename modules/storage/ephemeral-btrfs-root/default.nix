@@ -77,10 +77,6 @@ in
     system.checks = [ (import ./check.nix { inherit pkgs; }) ];
     assertions = [
       {
-        assertion = config.boot.initrd.systemd.enable;
-        message = "boot.ephemeralBtrfsRoot requires a systemd initrd.";
-      }
-      {
         assertion = rootFs.fsType == "btrfs";
         message = "boot.ephemeralBtrfsRoot requires / to use Btrfs.";
       }

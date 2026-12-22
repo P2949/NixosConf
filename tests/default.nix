@@ -47,7 +47,7 @@ let
             cd "$src"
             export PYTHONDONTWRITEBYTECODE=1
             ruff format --no-cache --check scripts/repository tests/architecture
-            ruff check --no-cache scripts/repository tests/architecture
+            ruff check --no-cache --select E4,E7,E9,F scripts/repository tests/architecture
             python tests/architecture/test_rules.py
             python tests/architecture/test_domains.py
             touch "$out"
@@ -69,7 +69,7 @@ in
           cd "$src"
           export PYTHONDONTWRITEBYTECODE=1
           ruff format --no-cache --check packages/proton/lab scripts/proton-lab tests/packages/proton
-          ruff check --no-cache packages/proton/lab scripts/proton-lab tests/packages/proton
+          ruff check --no-cache --select E4,E7,E9,F packages/proton/lab scripts/proton-lab tests/packages/proton
           python tests/packages/proton/test_lab.py
           touch "$out"
         '';
@@ -87,7 +87,7 @@ in
           cd "$src"
           export PYTHONDONTWRITEBYTECODE=1
           ruff format --no-cache --check tests/storage/ephemeral-root
-          ruff check --no-cache tests/storage/ephemeral-root
+          ruff check --no-cache --select E4,E7,E9,F tests/storage/ephemeral-root
           # The VM driver executes probes.py then driver.py after an injected data prefix; both
           # must compile together without Nix interpolation.
           cat tests/storage/ephemeral-root/probes.py tests/storage/ephemeral-root/driver.py > "$TMPDIR/script.py"
@@ -129,7 +129,7 @@ in
           export PYTHONDONTWRITEBYTECODE=1
           shellcheck scripts/validate scripts/setup-local-validation scripts/repo .githooks/pre-commit .githooks/pre-push
           ruff format --no-cache --check scripts/validation tests/validation
-          ruff check --no-cache scripts/validation tests/validation
+          ruff check --no-cache --select E4,E7,E9,F scripts/validation tests/validation
           python scripts/validation/policy.py .
           python tests/validation/test_admission.py
           python tests/validation/test_source_binding.py
@@ -155,7 +155,7 @@ in
           export PYTHONDONTWRITEBYTECODE=1
           shellcheck scripts/repo
           ruff format --no-cache --check tests/discovery
-          ruff check --no-cache tests/discovery
+          ruff check --no-cache --select E4,E7,E9,F tests/discovery
           python tests/discovery/test_repo.py
           touch "$out"
         '';

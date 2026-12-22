@@ -19,6 +19,7 @@ stdenvNoCC.mkDerivation {
       requireFile {
         inherit (source) name hash;
         message = "Restore the verified EM 11 archive with nix-store --add-fixed sha256; see docs/proton.md.";
+        meta.license = lib.licenses.bsd3;
       };
   outputs = [
     "out"

@@ -64,6 +64,6 @@ assert pkgs.lib.all (path: !(builtins.elem path homeDirectories)) [
 ];
 assert builtins.elem "/var/lib/systemd/random-seed" systemFiles;
 assert !(builtins.elem ".local/share" homeDirectories);
-assert config.services.journald.storage == "persistent";
+assert config.services.journald.settings.Journal.Storage == "persistent";
 assert builtins.elem "/var/log/journal" systemDirectories;
 true

@@ -60,7 +60,7 @@ let
               chmod -R u+w provenance runners
               python -m py_compile provenance/*.py runners/*.py
               ruff format --check provenance runners
-              ruff check provenance runners
+              ruff check --select E4,E7,E9,F provenance runners
               export PYTHONDONTWRITEBYTECODE=1
               python ${./provenance}/test_runtime.py
               python ${./runners}/test_statistics.py
