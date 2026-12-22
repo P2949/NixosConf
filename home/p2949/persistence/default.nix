@@ -24,6 +24,17 @@
       # Expensive, imperatively installed Unity editor versions.
       "Unity"
 
+      # Cargo downloads are expensive regenerable caches. Only registry and git
+      # are retained: credentials.toml, bin/ and advisory-dbs stay ephemeral.
+      {
+        directory = ".cargo/registry";
+        mode = "0700";
+      }
+      {
+        directory = ".cargo/git";
+        mode = "0700";
+      }
+
       # Studio owns the writable SDK; projects belong under Development/Android.
       "Android/Sdk"
       # Retain Gradle downloads and configuration until a real-workload audit
@@ -110,6 +121,13 @@
       ".local/share/Steam"
       # MO2-LINT's installed NXM handler; .cache/mo2-lint stays ephemeral.
       ".local/share/mo2-lint"
+      # Zed installed extensions, workspace database (project trust decisions) and
+      # debug adapters, observed under a real Zed run. Settings stay read-only
+      # Home Manager state; .config/zed is not persisted.
+      {
+        directory = ".local/share/zed";
+        mode = "0700";
+      }
       # Versioned Android Studio plugins and user data.
       {
         directory = ".local/share/Google";
