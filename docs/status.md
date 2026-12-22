@@ -121,4 +121,6 @@ wayland-probe`; interpreter glibc 2.44, hash `fda3f84d…`, recorded in
 [the attestation](../hosts/desktop/stutter/stutter-attestation.json)). `main` pins its own rebuild of `9cfca635`
 (hash `178b1507…`). Both are local, non-upstream-attested builds and need the physical acceptance cycles before they
 are trusted. The embedded BPF object digest (`ac932eaa…`) differs from the 26.05 build of the same source
-(`6522fda0…`) for a reason not yet established, so earlier campaign results are not to be reused with it.
+(`6522fda0…`) only through build-path strings kept in its BTF (the source directory and the Rust toolchain store
+path): disassembly is identical and, with debug information stripped, only `.BTF` and `.BTF.ext` differ. Reusing
+earlier campaign results with this binary remains the Stutter owner's decision.
