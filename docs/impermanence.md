@@ -14,7 +14,8 @@ The three names must be distinct direct top-level names matching
 `[A-Za-z0-9_@][A-Za-z0-9_.@-]*`. The root filesystem must use Btrfs, have a
 concrete device, and select the configured root with exactly one matching
 `subvol=` option (`@root` and `/@root` forms are accepted). A conflicting
-`subvolid=` option is rejected. A systemd initrd is required.
+`subvolid=` option is rejected. The reset runs as a systemd stage 1 service; NixOS 26.11 removed the
+scripted initrd, so the module no longer checks for a systemd initrd.
 
 Before deletion the service validates persistence, root, staging and every
 root descendant. Only explicitly allowed direct children (`tmp` and `srv`
@@ -52,12 +53,12 @@ nix build '.#persistent-fallback' --no-link --no-write-lock-file -L
 ```
 
 The lightweight `ephemeral-root-config` check forces NixOS evaluation for
-four accepted configurations and 43 rejected configurations. VM tests remain explicit packages, outside
+four accepted configurations and 42 rejected configurations. VM tests remain explicit packages, outside
 ordinary flake checks. The test driver retains type checking and linting.
 
 | Test | Coverage |
 | --- | --- |
-| Configuration | Default and leading-slash root options accepted; non-systemd initrd, non-Btrfs root, missing device, unsafe names, conflicting names and missing/mismatched/conflicting root selectors rejected |
+| Configuration | Default and leading-slash root options accepted; non-Btrfs root, missing device, unsafe names, conflicting names and missing/mismatched/conflicting root selectors rejected |
 | Safety | 33 independent failure cases on a real disposable Btrfs disk: unknown child/grandchild, unknown child with empty staging, misleading ` path ` text in a subvolume name, missing root and staging, invalid root paths, missing/invalid persistence, mounted `/sysroot`, malformed staging with root present or absent, aliased/nonregular diagnostics and unsafe log parents |
 | Recovery | Real UEFI/systemd-initrd boot with missing root and empty staging, then a boot with existing root and stale empty staging, then a normal reset boot |
 | A | Three real root-reset boots without machine-ID persistence |

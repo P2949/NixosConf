@@ -31,7 +31,7 @@
         metrics = false;
       };
       auto_update = false;
-      # rust-analyzer must come from the project's Nix shell on PATH. Zed 1.22 only gets that PATH
+      # rust-analyzer must come from the project's Nix shell on PATH. Zed only gets that PATH
       # in a trusted workspace whose .envrc has been `direnv allow`ed; without the allow it
       # silently downloads a managed copy despite the setting below.
       lsp.rust-analyzer.binary.ignore_system_version = false;
@@ -40,7 +40,7 @@
 
   home.packages = [
     # GUI/CLI graphics debugging. The stable set supplies the host Vulkan
-    # loader (1.4.341), so RenderDoc comes from the same package set.
+    # loader (1.4.363), so RenderDoc comes from the same package set.
     pkgs.renderdoc
     pkgs.audacity
   ];
