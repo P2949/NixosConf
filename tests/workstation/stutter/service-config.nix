@@ -13,6 +13,10 @@ let
   with' = module: (desktopSystem.extendModules { modules = [ module ]; }).config;
   disabled = with' { services.stutterBounded.enable = lib.mkForce false; };
   badHash = with' { services.stutterBounded.binarySha256 = lib.mkForce "not-a-sha256"; };
+  validationKernels =
+    config:
+    builtins.filter (lib.hasPrefix "stutter-kernel-") (builtins.attrNames config.specialisation);
+  noValidationKernels = with' { stutterValidationKernels.enable = lib.mkForce false; };
   failing = config: builtins.filter (a: !a.assertion) config.assertions;
   units = settings.systemd.units;
   persisted = settings.environment.persistence."/persist".directories;
@@ -43,6 +47,17 @@ assert builtins.match ".*/home/.*" units.${workerUnit}.text == null;
 assert lib.hasInfix "X-RestartIfChanged=false" units.${workerUnit}.text;
 assert lib.hasInfix "X-RestartIfChanged=false" units.${controllerUnit}.text;
 assert builtins.match ".*@(BINARY|SYSTEMCTL|CONFIG_DIR)@.*" units.${controllerUnit}.text == null;
+# A product unit restarts itself only after it has failed, and restores before it can be started again.
+assert hardening workerUnit {
+  Restart = [ "Restart=on-failure" ];
+  RestartSec = [ "RestartSec=1" ];
+};
+assert hardening controllerUnit {
+  Restart = [ "Restart=on-failure" ];
+  RestartSec = [ "RestartSec=5" ];
+};
+assert lib.any (lib.hasInfix "--recover-only") (directive workerUnit "ExecStopPost");
+assert lib.any (lib.hasSuffix "daemon emergency-restore") (directive controllerUnit "ExecStopPost");
 # The sandbox comes from the pinned template, so a new pin must not weaken it unnoticed.
 assert hardening workerUnit {
   User = [ "User=root" ];
@@ -93,6 +108,10 @@ assert
 # A malformed pin is rejected by an assertion rather than silently accepted.
 assert failing settings == [ ];
 assert lib.any (a: lib.hasInfix "binarySha256" a.message) (failing badHash);
+# The validation kernel boot entries are opt-in: absent unless a host asks for them.
+assert !desktopSystem.options.stutterValidationKernels.enable.default;
+assert validationKernels settings != [ ];
+assert validationKernels noValidationKernels == [ ];
 # Persisted state marker: both privilege domains keep private recovery state.
 assert builtins.length (stateDirectory "autotune") == 1;
 assert (builtins.head (stateDirectory "autotune")).mode == "0700";
