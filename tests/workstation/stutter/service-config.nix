@@ -27,6 +27,26 @@ let
   lines = unit: lib.splitString "\n" units.${unit}.text;
   # Every occurrence of a directive, so that an added or widened one fails as well as a lost one.
   directive = unit: name: builtins.filter (lib.hasPrefix "${name}=") (lines unit);
+  # The directive names of the [Service] section, sorted, once for each time one appears.
+  directiveNames =
+    unit:
+    lib.sort builtins.lessThan (
+      lib.concatMap (
+        line:
+        let
+          named = builtins.match "([A-Za-z-]+)=.*" line;
+        in
+        if named == null || builtins.elem (builtins.head named) unitSection then [ ] else named
+      ) (lines unit)
+    );
+  unitSection = [
+    "Description"
+    "Before"
+    "After"
+    "Requires"
+    "BindsTo"
+    "WantedBy"
+  ];
   hardening =
     unit: expected:
     lib.all (name: directive unit name == expected.${name}) (builtins.attrNames expected);
@@ -88,6 +108,93 @@ assert hardening controllerUnit {
   RuntimeDirectory = [ "RuntimeDirectory=stutter-autotune-%i" ];
   RuntimeDirectoryMode = [ "RuntimeDirectoryMode=0700" ];
 };
+assert hardening workerUnit {
+  StateDirectory = [ "StateDirectory=stutter/worker-%i" ];
+  StateDirectoryMode = [ "StateDirectoryMode=0700" ];
+  RuntimeDirectoryPreserve = [ "RuntimeDirectoryPreserve=restart" ];
+  UMask = [ "UMask=0077" ];
+  PrivateTmp = [ "PrivateTmp=true" ];
+  ProtectKernelModules = [ "ProtectKernelModules=true" ];
+  ProtectClock = [ "ProtectClock=true" ];
+  ProtectHostname = [ "ProtectHostname=true" ];
+  LockPersonality = [ "LockPersonality=true" ];
+  SystemCallArchitectures = [ "SystemCallArchitectures=native" ];
+  ExecStop = [ ];
+};
+assert hardening controllerUnit {
+  StateDirectory = [ "StateDirectory=stutter/autotune-%i" ];
+  StateDirectoryMode = [ "StateDirectoryMode=0700" ];
+  LogsDirectory = [ "LogsDirectory=stutter-autotune-%i" ];
+  LogsDirectoryMode = [ "LogsDirectoryMode=0700" ];
+  Delegate = [ "Delegate=yes" ];
+  UMask = [ "UMask=0077" ];
+  PrivateTmp = [ "PrivateTmp=true" ];
+  ReadWritePaths = [ "ReadWritePaths=\"/home/${username}/Development/StutterProtonStudies\"" ];
+  ExecStop = [ ];
+};
+# Nothing beyond these: a directive a new template adds is noticed.
+assert
+  directiveNames workerUnit == [
+    "CapabilityBoundingSet"
+    "Environment"
+    "Environment"
+    "Environment"
+    "ExecStart"
+    "ExecStartPost"
+    "ExecStopPost"
+    "LockPersonality"
+    "NoNewPrivileges"
+    "PrivateTmp"
+    "ProtectClock"
+    "ProtectHome"
+    "ProtectHostname"
+    "ProtectKernelModules"
+    "ProtectSystem"
+    "ReadWritePaths"
+    "Restart"
+    "RestartSec"
+    "RestrictAddressFamilies"
+    "RestrictNamespaces"
+    "RuntimeDirectory"
+    "RuntimeDirectoryMode"
+    "RuntimeDirectoryPreserve"
+    "StateDirectory"
+    "StateDirectoryMode"
+    "SystemCallArchitectures"
+    "Type"
+    "UMask"
+    "User"
+    "X-RestartIfChanged"
+  ];
+assert
+  directiveNames controllerUnit == [
+    "AmbientCapabilities"
+    "CapabilityBoundingSet"
+    "Delegate"
+    "Environment"
+    "Environment"
+    "Environment"
+    "Environment"
+    "ExecStart"
+    "ExecStopPost"
+    "LogsDirectory"
+    "LogsDirectoryMode"
+    "NoNewPrivileges"
+    "PrivateTmp"
+    "ProtectHome"
+    "ProtectSystem"
+    "ReadWritePaths"
+    "Restart"
+    "RestartSec"
+    "RuntimeDirectory"
+    "RuntimeDirectoryMode"
+    "StateDirectory"
+    "StateDirectoryMode"
+    "Type"
+    "UMask"
+    "User"
+    "X-RestartIfChanged"
+  ];
 # The controller is allowed exactly the risk it was qualified for.
 assert lib.any
   (lib.hasSuffix " --mode apply-medium-risk --allow-medium-risk --auto-focus --focus-source heuristic --preset lightweight")
