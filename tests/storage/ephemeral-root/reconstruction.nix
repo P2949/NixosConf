@@ -24,7 +24,11 @@ let
         boot.kernelParams = [ "console=ttyS0" ];
         # Retain declared GC policy but never run maintenance in this fixture.
         systemd.timers.nix-gc.wantedBy = lib.mkForce [ ];
-        systemd.timers."btrfs-scrub@-".enable = lib.mkForce false;
+        # A disabled drop-in masks nothing; render the instance's own unit instead.
+        systemd.timers."btrfs-scrub@-" = {
+          enable = lib.mkForce false;
+          overrideStrategy = lib.mkForce "asDropinIfExists";
+        };
         systemd.timers.fstrim.wantedBy = lib.mkForce [ ];
       })
     ];
@@ -107,7 +111,16 @@ pkgs.testers.runNixOSTest {
     machine = create_machine(start_command=shlex.join(command), name="reconstructed")
     driver.machines_qemu.append(machine)
     machine.start(allow_reboot=True)
+
+    def assert_scrub_masked_and_maintenance_timers_inactive():
+        state = machine.succeed("systemctl show -p LoadState --value btrfs-scrub@-.timer").strip()
+        assert state == "masked", f"btrfs-scrub@-.timer LoadState={state}"
+        for timer in ["btrfs-scrub@-.timer", "nix-gc.timer", "fstrim.timer"]:
+            active = machine.succeed(f"systemctl show -p ActiveState --value {timer}").strip()
+            assert active == "inactive", f"{timer} ActiveState={active}"
+
     machine.wait_for_unit("multi-user.target", timeout=600)
+    assert_scrub_masked_and_maintenance_timers_inactive()
     machine.wait_for_unit("home-manager-${username}.service", timeout=600)
     machine.succeed("test $(readlink -f /run/current-system) = ${installed.config.system.build.toplevel}")
     machine.succeed("test $(cat /etc/machine-id) = 11111111111111111111111111111111")
@@ -124,6 +137,7 @@ pkgs.testers.runNixOSTest {
     machine.succeed("touch /reconstruction-local /persist/reconstruction-persistent /home/${username}/undeclared-proof /var/tmp/undeclared-proof /home/${username}/Documents/persistent-proof /var/lib/nixos/persistent-proof /var/lib/nixos-optimization/persistent-proof")
     machine.reboot()
     machine.wait_for_unit("multi-user.target", timeout=600)
+    assert_scrub_masked_and_maintenance_timers_inactive()
     machine.succeed("test ! -e /reconstruction-local && test -e /persist/reconstruction-persistent")
     machine.fail("journalctl --no-pager --grep=ephemeral-journal-probe")
     for path in ["/home/${username}/undeclared-proof", "/var/tmp/undeclared-proof"]:
@@ -141,6 +155,7 @@ pkgs.testers.runNixOSTest {
     machine.succeed(f"bootctl set-oneshot {shlex.quote(recovery[0])}")
     machine.reboot()
     machine.wait_for_unit("multi-user.target", timeout=600)
+    assert_scrub_masked_and_maintenance_timers_inactive()
     machine.succeed("test -e /reconstruction-recovery-local && test -e /persist/reconstruction-persistent")
     assert machine.succeed("btrfs subvolume show / | sed -n 's/.*Subvolume ID:[[:space:]]*//p'").strip() == root_id
     assert machine.succeed("grep -c 'RESET complete' /persist/ephemeral-root-reset.log").strip() == resets
@@ -148,6 +163,7 @@ pkgs.testers.runNixOSTest {
     machine.succeed("test -z \"$(systemctl --failed --no-legend --plain)\"")
     machine.reboot()
     machine.wait_for_unit("multi-user.target", timeout=600)
+    assert_scrub_masked_and_maintenance_timers_inactive()
     machine.succeed("test ! -e /reconstruction-recovery-local && test -e /persist/reconstruction-persistent")
     assert int(machine.succeed("grep -c 'RESET complete' /persist/ephemeral-root-reset.log").strip()) == int(resets) + 1
     machine.shutdown()
