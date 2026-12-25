@@ -17,7 +17,7 @@ unit without marking it failed, as specified by the [v260 service contract](http
 Before performance work, stop the maintenance timers and ensure no job remains:
 
 ```bash
-sudo systemctl stop nix-gc.timer btrfs-scrub--.timer fstrim.timer
+sudo systemctl stop nix-gc.timer btrfs-scrub@-.timer fstrim.timer
 systemctl list-jobs
 systemctl list-timers --all
 ```

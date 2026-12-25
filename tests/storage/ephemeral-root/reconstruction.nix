@@ -24,7 +24,7 @@ let
         boot.kernelParams = [ "console=ttyS0" ];
         # Retain declared GC policy but never run maintenance in this fixture.
         systemd.timers.nix-gc.wantedBy = lib.mkForce [ ];
-        systemd.timers."btrfs-scrub--".wantedBy = lib.mkForce [ ];
+        systemd.timers."btrfs-scrub@-".enable = lib.mkForce false;
         systemd.timers.fstrim.wantedBy = lib.mkForce [ ];
       })
     ];
