@@ -28,6 +28,9 @@ readiness, which has not been assessed.
 Open after acceptance: during the load test the reported GPU power (`power1_average`) exceeded the 238 W cap
 (median 259 W, maximum 395 W). The cause is not established and there is no 26.05 measurement to compare.
 
+The Btrfs scrub guard was not attached on the accepted generation: 26.11 names the unit `btrfs-scrub@-`. The fix is
+in source but takes effect only after the next deployment.
+
 New optimization measurements remain paused until a review of stable versus unstable productive dependencies, a new
 frozen 26.11 control and fresh profiling establish readiness. Preserve the completed 26.05 results and control
 identities as historical evidence.

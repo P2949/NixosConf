@@ -53,6 +53,13 @@ run physically.
 Never normalise the templates across Stutter pins: the worker and controller templates can differ
 between revisions and the unit bytes are intentionally the pinned upstream text.
 
+### Before authorizing a campaign on 26.11
+
+The validation runner authorizes one boot entry per distinct kernel image, newest first. Content-hashed systemd-boot
+entry IDs satisfy its ID rule, but while 26.05 generations stay on the ESP some candidates are 26.05 entries (on
+2026-12-25: 4 of 7), where the 26.11 Stutter binary cannot run. Check the candidate list against the installed
+entries first. Stutter's own dev shell cannot load the 26.11 Vulkan driver (`GLIBC_2.44`).
+
 ## Persistent validation runner
 
 The runner is deliberately separate from repository validation and is never executed by it. Its
