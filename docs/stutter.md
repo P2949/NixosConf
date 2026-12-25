@@ -33,8 +33,9 @@ source revision of the templates only; the binary is pinned separately.
 
 ### 26.11 local rebuilds
 
-A Stutter binary built on 26.05 has a glibc-2.42 store path as its ELF interpreter and cannot run on a 26.11 system,
-so each pinned source revision is rebuilt in Stutter's dev shell with `nixpkgs` overridden to this repository's
+A Stutter binary built on 26.05 has a glibc-2.42 store path as its ELF interpreter. That path is not part of a 26.11
+system, so the binary cannot be relied on to run there, and each pinned
+source revision is rebuilt in Stutter's dev shell with `nixpkgs` overridden to this repository's
 26.11 lock. These are local builds that upstream has not attested.
 
 | Line | Source | 26.05 binary | 26.11 binary |
@@ -57,8 +58,9 @@ between revisions and the unit bytes are intentionally the pinned upstream text.
 
 The validation runner authorizes one boot entry per distinct kernel image, newest first. Content-hashed systemd-boot
 entry IDs satisfy its ID rule, but while 26.05 generations stay on the ESP some candidates are 26.05 entries (on
-2026-12-25: 4 of 7), where the 26.11 Stutter binary cannot run. Check the candidate list against the installed
-entries first. Stutter's own dev shell cannot load the 26.11 Vulkan driver (`GLIBC_2.44`).
+2026-12-25: 4 of 7 kernel versions on the ESP). A campaign on one of those boots a 26.05 system, on which the 26.11
+Stutter binary has not been tested. Check the candidate list against the installed entries first. Stutter's own dev
+shell cannot load the 26.11 Vulkan driver (`GLIBC_2.44`).
 
 ## Persistent validation runner
 

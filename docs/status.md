@@ -12,9 +12,11 @@ Three states are distinct; do not read one as another.
 
 - **Source on `main`:** NixOS and Home Manager 26.11 are merged, with the `nixpkgs-mesa` backport retired (26.11
   ships Mesa 26.3.2) and `liquidctl-pr886` kept (26.11 ships liquidctl 1.16.0 without Commander Core fw2 support).
-- **Running deployment:** the research line on NixOS 26.11 (generation 170, commit `8ae045f`: Stutter research
-  control plus Bevy tooling). Rollback target: generation 169 (26.05, commit `81aecdf`).
-- **Physical acceptance of 26.11:** passed for this research-line deployment on 2026-12-24 and 2026-12-25. Both
+- **Running deployment:** the research line on NixOS 26.11 (generation 171, commit `8499ba5`: generation 170 plus
+  the Btrfs scrub guard fix, booted 2026-12-25). Rollback targets: generation 170 (26.11, commit `8ae045f`) and
+  generation 169 (26.05, commit `81aecdf`).
+- **Physical acceptance of 26.11:** passed for generation 170 on 2026-12-24 and 2026-12-25. Generation 171 has had
+  one checked boot; the cycles and GPU regression were not repeated on it. Both
   reboot/root-reset cycles passed `ephemeral-root-reset`, `commander-core`, `cpu-package-power-limit` (125 W),
   `lactd` on `1002:7550` with profile `Eff0`, auto-switch disabled, both `stutter` bounded services and Vulkan on
   host, game shell and 32-bit. The GPU regression passed: Eff0 state, unchanged under GameMode, about 13 minutes of
@@ -26,10 +28,12 @@ activated, so its own Stutter rebuild is not accepted. This acceptance says noth
 readiness, which has not been assessed.
 
 Open after acceptance: during the load test the reported GPU power (`power1_average`) exceeded the 238 W cap
-(median 259 W, maximum 395 W). The cause is not established and there is no 26.05 measurement to compare.
+(median 260 W and maximum 395 W while the GPU was at least 80% busy; one 412 W sample fell outside that filter). The
+cause is not established and there is no 26.05 measurement to compare.
 
-The Btrfs scrub guard was not attached on the accepted generation: 26.11 names the unit `btrfs-scrub@-`. The fix is
-in source but takes effect only after the next deployment.
+The Btrfs scrub guard was not attached on generation 170: 26.11 names the unit `btrfs-scrub@-`. Generation 171
+attaches it. No scheduled scrub has run through the guard yet (the first is due 2027-01-01 02:00 GMT), so that scrub
+and garbage collection do not overlap has not been observed. `main` does not have this fix.
 
 New optimization measurements remain paused until a review of stable versus unstable productive dependencies, a new
 frozen 26.11 control and fresh profiling establish readiness. Preserve the completed 26.05 results and control
@@ -124,8 +128,9 @@ VM results do not replace physical acceptance.
 
 ## 26.11 Stutter binary
 
-The previous pinned Stutter binary (`271fbe2a`) had the 26.05 glibc-2.42 store path as its ELF interpreter and cannot
-run on 26.11. This line pins a local rebuild of Stutter `511aade7` (`cargo build --release -p stutter --features
+The previous pinned Stutter binary (`271fbe2a`) has the 26.05 glibc-2.42 store path as its ELF interpreter. That path
+is not part of the 26.11 system, so the binary cannot be relied on to run there. This line
+pins a local rebuild of Stutter `511aade7` (`cargo build --release -p stutter --features
 wayland-probe`; interpreter glibc 2.44, hash `fda3f84d…`, recorded in
 [the attestation](../hosts/desktop/stutter/stutter-attestation.json)). `main` pins its own rebuild of `9cfca635`
 (hash `178b1507…`). Both are local, non-upstream-attested builds. The research rebuild passed the physical acceptance
