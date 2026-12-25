@@ -7,7 +7,7 @@ systemctl_command=$2
 btrfs_command=$3
 
 case "$mode" in
-  gc) peer=btrfs-scrub--.service ;;
+  gc) peer=btrfs-scrub@-.service ;;
   scrub) peer=nix-gc.service ;;
   *) exit 1 ;;
 esac
