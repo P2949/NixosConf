@@ -43,8 +43,12 @@ so each pinned source revision is rebuilt in Stutter's dev shell with `nixpkgs` 
 | Cyberpunk research (`wayland-probe`) | `511aade7` | `271fbe2a…` | `fda3f84d…` |
 
 The research rebuild used the same rustc and bpf-linker versions, but its BPF object digest is `ac932eaa…`, not the
-26.05 build's `6522fda0…`; the cause has not been established. Treat campaign results tied to the old BPF digest as
-not carrying over until Stutter qualifies the new build. Neither rebuild is physically accepted.
+26.05 build's `6522fda0…`. The two differ only through build-path strings kept in the object's BTF (the source
+directory and the Rust toolchain store path): disassembly is identical and, with debug information stripped, only
+`.BTF` and `.BTF.ext` differ. Whether earlier campaign results carry over to the new binary remains the Stutter
+owner's decision. The research rebuild passed the 26.11 physical acceptance cycles with its bounded services active
+(the Wayland probe was not exercised); the `main` rebuild has not been
+run physically.
 
 Never normalise the templates across Stutter pins: the worker and controller templates can differ
 between revisions and the unit bytes are intentionally the pinned upstream text.

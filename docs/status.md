@@ -12,19 +12,25 @@ Three states are distinct; do not read one as another.
 
 - **Source on `main`:** NixOS and Home Manager 26.11 are merged, with the `nixpkgs-mesa` backport retired (26.11
   ships Mesa 26.3.2) and `liquidctl-pr886` kept (26.11 ships liquidctl 1.16.0 without Commander Core fw2 support).
-- **Running deployment:** the research line on NixOS 26.05 (generation 169, commit `81aecdf`: Stutter research
-  control plus Bevy tooling). Integrating 26.11 into it is a source change only until it is activated.
-- **Physical acceptance of 26.11:** pending. It needs two physical reboot/root-reset cycles, verifying
-  `ephemeral-root-reset`, `commander-core`, `cpu-package-power-limit` (125 W), `lactd` on `1002:7550` with profile
-  `Eff0`, LACT auto-switch disabled and the GameMode GPU hook disabled, and both `stutter` bounded services. Both
+- **Running deployment:** the research line on NixOS 26.11 (generation 170, commit `8ae045f`: Stutter research
+  control plus Bevy tooling). Rollback target: generation 169 (26.05, commit `81aecdf`).
+- **Physical acceptance of 26.11:** passed for this research-line deployment on 2026-12-24 and 2026-12-25. Both
+  reboot/root-reset cycles passed `ephemeral-root-reset`, `commander-core`, `cpu-package-power-limit` (125 W),
+  `lactd` on `1002:7550` with profile `Eff0`, auto-switch disabled, both `stutter` bounded services and Vulkan on
+  host, game shell and 32-bit. The GPU regression passed: Eff0 state, unchanged under GameMode, about 13 minutes of
+  load with junction 80 °C and memory 74 °C at most, no thermal throttling and no `amdgpu` fault. Both
   compatibility state versions stay at 26.05.
 
-The accepted productive baseline remains NixOS 26.05 until that acceptance.
+The accepted productive baseline is NixOS 26.11 as deployed from the research line. `main` has never been
+activated, so its own Stutter rebuild is not accepted. This acceptance says nothing about Stutter campaign
+readiness, which has not been assessed.
 
-New optimization measurements are paused until migration acceptance, a review
-of stable versus unstable productive dependencies, a new frozen 26.11 control
-and fresh profiling establish readiness. Preserve the completed 26.05 results
-and control identities as historical evidence.
+Open after acceptance: during the load test the reported GPU power (`power1_average`) exceeded the 238 W cap
+(median 259 W, maximum 395 W). The cause is not established and there is no 26.05 measurement to compare.
+
+New optimization measurements remain paused until a review of stable versus unstable productive dependencies, a new
+frozen 26.11 control and fresh profiling establish readiness. Preserve the completed 26.05 results and control
+identities as historical evidence.
 
 ## Proton compatibility and Mesa
 
@@ -115,12 +121,13 @@ VM results do not replace physical acceptance.
 
 ## 26.11 Stutter binary
 
-The previous pinned Stutter binary (`6922c7c6`) had the 26.05 glibc-2.42 store path as its ELF interpreter and cannot
+The previous pinned Stutter binary (`271fbe2a`) had the 26.05 glibc-2.42 store path as its ELF interpreter and cannot
 run on 26.11. This line pins a local rebuild of Stutter `511aade7` (`cargo build --release -p stutter --features
 wayland-probe`; interpreter glibc 2.44, hash `fda3f84d…`, recorded in
 [the attestation](../hosts/desktop/stutter/stutter-attestation.json)). `main` pins its own rebuild of `9cfca635`
-(hash `178b1507…`). Both are local, non-upstream-attested builds and need the physical acceptance cycles before they
-are trusted. The embedded BPF object digest (`ac932eaa…`) differs from the 26.05 build of the same source
+(hash `178b1507…`). Both are local, non-upstream-attested builds. The research rebuild passed the physical acceptance
+cycles with its bounded services active (the Wayland probe was not exercised); the `main` rebuild has not been run
+physically. The embedded BPF object digest (`ac932eaa…`) differs from the 26.05 build of the same source
 (`6522fda0…`) only through build-path strings kept in its BTF (the source directory and the Rust toolchain store
 path): disassembly is identical and, with debug information stripped, only `.BTF` and `.BTF.ext` differ. Reusing
 earlier campaign results with this binary remains the Stutter owner's decision.
