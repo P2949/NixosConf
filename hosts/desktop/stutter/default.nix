@@ -18,7 +18,7 @@
 
   services.stutterBounded = {
     enable = true;
-    binarySha256 = "5480835539c649edce38d2da61bcf9c4b6e752f0cea1bba90f4e63a51347cf9c";
+    binarySha256 = "04d25a91fb5b6a8f2a7e9699d9770f575308a53fe9a57bf4c13ac45e0b138121";
     # The separately authorized Stutter research control. liveLaunch selects the composed launch
     # host and childFunnel the child-study funnel; a campaign still needs its own consented intent,
     # lease and safe window.
