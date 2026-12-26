@@ -1,10 +1,10 @@
 {
-  "sourceRevision": "aeed4c38b9c5b1b8a6b4cf4513144ef4c073aa1d",
+  "sourceRevision": "56211065cdacbcfd46b529425d87b41685cc476d",
   "cleanTree": true,
   "cargoLockSha256": "06790ba5411bd03ca7526095319fd6d573dbb4b3bf53de9fe4e99eb14f0689a7",
   "toolchain": "rustc 1.98.0-nightly (8954863c8 2026-06-05), bpf-linker 0.12.0",
   "command": "cargo build --release -p stutter --features wayland-probe",
   "features": ["wayland-probe"],
-  "bpfObjectSha256": "dae9fab424882d845245ce5595b9fce304acc38778046ed276e45078aabff809",
-  "binarySha256": "d848fbda058f6797036387023ea187df895e1a26adfcb4735560d784b37aefb0"
+  "bpfObjectSha256": "bb16273de2a2bcf167f70d0a6a30d160f7dd7b1caba1d338dd83d08d9fba4e14",
+  "binarySha256": "8a091858e1761659de45f348954ac3a0cf70d5773d23c22cd35b13f2ac080b68"
 }
