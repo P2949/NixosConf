@@ -80,6 +80,12 @@ in
       };
       liveLaunch = lib.mkEnableOption "the composed research launch host (off by default; a campaign still needs its own consented intent, lease and safe window)";
       childFunnel = lib.mkEnableOption "the child-study funnel (screen, pilot, confirmation, action and feature studies) in the resident controller (off by default; requires liveLaunch, and every study still needs its own consented intent, lease and safe window)";
+      acceptNoPowerLimitNotice = lib.mkEnableOption "reading a window with no new power-limit notification as not power-limited. A proxy the owner elects: a limit already in force raises no notification";
+      studyRootFilesystem = lib.mkOption {
+        type = lib.types.nullOr (lib.types.strMatching "[0-9a-f]{1,16}");
+        default = null;
+        description = "The owner's statement, in hex, of which filesystem holds the genuine study root. Only needed to retire a campaign that recorded none.";
+      };
     };
   };
 

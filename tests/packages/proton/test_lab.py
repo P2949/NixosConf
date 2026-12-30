@@ -139,10 +139,18 @@ class ProtonLabTests(unittest.TestCase):
             "MESA_VK_DEVICE_SELECT": "1002:1",
             "OBS_VKCAPTURE": "1",
             "ENABLE_VKBASALT": "1",
+            "vblank_mode": "0",
+            "mesa_glthread": "true",
+            "radv_zero_vram": "true",
         }
         self.assertEqual(
             execution.clean_environment(env),
             {"PATH": "/bin", "WAYLAND_DISPLAY": "wayland-1", "DISPLAY": ":0"},
+        )
+        recorded = execution.overrides(env)
+        self.assertEqual(
+            {name for name in env if name not in recorded},
+            {"PATH", "WAYLAND_DISPLAY", "DISPLAY"},
         )
 
     def test_runtime_copy_preserves_steam_and_freezes_version(self):

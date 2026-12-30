@@ -68,16 +68,28 @@ OVERRIDE_PREFIXES = (
     "MANGOHUD",
     "GAMEMODE",
     "VKBASALT",
+    # Mesa driconf options, which drivers read under their lowercase names.
+    "VBLANK_MODE",
+    "ADAPTIVE_SYNC",
+    "ALLOW_",
+    "FORCE_",
+    "GLSL_",
+    "OVERRIDE_",
 )
+
+
+def is_override(name):
+    # Case-insensitive: driconf spells vblank_mode, mesa_glthread and radv_* in lowercase.
+    return name.upper().startswith(OVERRIDE_PREFIXES)
 
 
 def clean_environment(env):
     # Remove inherited overrides, allowing attribution to one case.
-    return {k: v for k, v in env.items() if not k.startswith(OVERRIDE_PREFIXES)}
+    return {k: v for k, v in env.items() if not is_override(k)}
 
 
 def overrides(env):
-    return {k: v for k, v in sorted(env.items()) if k.startswith(OVERRIDE_PREFIXES)}
+    return {k: v for k, v in sorted(env.items()) if is_override(k)}
 
 
 def nearest_rank(ordered, percent):

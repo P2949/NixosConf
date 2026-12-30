@@ -71,6 +71,15 @@ let
   worker = config.systemd.units."stutter-privileged-worker@.service".text;
   settings = config.environment.etc."stutter/autotune-bounded-${username}.toml".text;
   dispatcherPlaced = evaluated: evaluated.environment.etc ? "stutter/research-dispatcher";
+  elected = configured {
+    acceptNoPowerLimitNotice = lib.mkOverride 40 true;
+    studyRootFilesystem = lib.mkOverride 40 "1a2b";
+  };
+  electedSettings = elected.environment.etc."stutter/autotune-bounded-${username}.toml".text;
+  badFilesystem = builtins.tryEval (
+    (configured { studyRootFilesystem = lib.mkOverride 40 "not hex"; })
+    .services.stutterBounded.research.studyRootFilesystem
+  );
 in
 # The module itself is off by default; the desktop explicitly opts in.
 assert !moduleDefault.config.services.stutterBounded.research.enable;
@@ -122,4 +131,12 @@ assert unsafeAssertion != null && !unsafeAssertion.assertion;
 assert unsafeManifestAssertion != null && !unsafeManifestAssertion.assertion;
 assert unsafeOverlapAssertion != null && !unsafeOverlapAssertion.assertion;
 assert unsafeRootAssertion != null && !unsafeRootAssertion.assertion;
+# Neither owner election is selected, and each renders only as its own typed line.
+assert !(lib.hasInfix "research_accept_no_power_limit_notice" settings);
+assert !(lib.hasInfix "research_study_root_filesystem" settings);
+assert !desktopSystem.config.services.stutterBounded.research.acceptNoPowerLimitNotice;
+assert desktopSystem.config.services.stutterBounded.research.studyRootFilesystem == null;
+assert lib.hasInfix "research_accept_no_power_limit_notice = true" electedSettings;
+assert lib.hasInfix ''research_study_root_filesystem = "1a2b"'' electedSettings;
+assert !badFilesystem.success;
 pkgs.runCommand "check-stutter-research-config" { } ''touch "$out"''

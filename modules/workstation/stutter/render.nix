@@ -67,6 +67,12 @@ in
   # the flat schedule exactly as before.
   + lib.optionalString (cfg.research.enable && cfg.research.liveLaunch && cfg.research.childFunnel) ''
     research_child_funnel = true
+  ''
+  + lib.optionalString (cfg.research.enable && cfg.research.acceptNoPowerLimitNotice) ''
+    research_accept_no_power_limit_notice = true
+  ''
+  + lib.optionalString (cfg.research.enable && cfg.research.studyRootFilesystem != null) ''
+    research_study_root_filesystem = ${builtins.toJSON cfg.research.studyRootFilesystem}
   '';
 
   absoluteSafe =
