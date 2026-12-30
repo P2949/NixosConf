@@ -76,10 +76,10 @@ let
     studyRootFilesystem = lib.mkOverride 40 "1a2b";
   };
   electedSettings = elected.environment.etc."stutter/autotune-bounded-${username}.toml".text;
-  badFilesystem = builtins.tryEval (
-    (configured { studyRootFilesystem = lib.mkOverride 40 "not hex"; })
-    .services.stutterBounded.research.studyRootFilesystem
-  );
+  badFilesystem =
+    builtins.tryEval
+      (configured { studyRootFilesystem = lib.mkOverride 40 "not hex"; })
+      .services.stutterBounded.research.studyRootFilesystem;
 in
 # The module itself is off by default; the desktop explicitly opts in.
 assert !moduleDefault.config.services.stutterBounded.research.enable;
