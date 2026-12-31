@@ -14,11 +14,47 @@
 #
 # Trust boundary: the root worker may only execute an immutable, root-owned binary. The binary is
 # pinned by the SHA-256 of the file and referenced as a Nix store path, so a writable checkout can
-# never become root code. State persists through hosts/desktop/persistence.nix.
+# never become root code. Its libraries must be immutable too: the build refuses a library search
+# path outside the store and records the loader libraries as references, so they are kept by every
+# generation that runs it. State persists through hosts/desktop/persistence.nix.
 let
   cfg = config.services.stutterBounded;
   upstream = "${inputs.stutter}/packaging/systemd";
-  binary = pkgs.requireFile {
+  # The release binary is linked in the Stutter development shell, against the nixpkgs revision
+  # that source locks, not this system's.
+  buildPkgs =
+    import
+      (builtins.fetchTree (builtins.fromJSON (builtins.readFile "${inputs.stutter}/flake.lock"))
+        .nodes.nixpkgs.locked).outPath
+      { inherit (pkgs.stdenv.hostPlatform) system; };
+  binary =
+    pkgs.runCommand "stutter"
+      {
+        nativeBuildInputs = [ pkgs.patchelf ];
+        loaderLibraries = [
+          buildPkgs.glibc
+          (lib.getLib buildPkgs.stdenv.cc.cc)
+        ];
+      }
+      ''
+        # Only declared inputs exist in the build sandbox, so this also proves each is recorded.
+        interpreter="$(patchelf --print-interpreter ${pinned})"
+        search="$(patchelf --print-rpath ${pinned})"
+        # Word splitting drops empty entries, which the loader reads as the current directory.
+        case "$search" in
+          :*|*:|*::*) echo "stutter binary searches the current directory" >&2; exit 1 ;;
+        esac
+        IFS=:
+        for entry in $search "$(dirname "$interpreter")"; do
+          case "$entry" in
+            /nix/store/*/..*) echo "stutter binary searches $entry" >&2; exit 1 ;;
+            /nix/store/*) test -d "$entry" || { echo "undeclared library directory $entry" >&2; exit 1; } ;;
+            *) echo "stutter binary searches $entry, outside the store: not safe to run as root" >&2; exit 1 ;;
+          esac
+        done
+        install -m 0555 ${pinned} "$out"
+      '';
+  pinned = pkgs.requireFile {
     name = "stutter";
     sha256 = cfg.binarySha256;
     message = ''
