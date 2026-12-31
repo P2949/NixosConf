@@ -150,6 +150,12 @@ in
           source = dispatcher.steamcompattool;
         };
 
+    # Research diagnosis confines its competing work with AllowedCPUs on a user unit, which has an effect only when
+    # the user manager is given the cpuset controller. It applies from the next start of the user manager.
+    systemd.services."user@" = lib.mkIf cfg.research.enable {
+      serviceConfig.Delegate = "cpu cpuset io memory pids";
+    };
+
     # Start with the system; the worker starts the controller after itself.
     systemd.targets.multi-user.wants = [ "stutter-privileged-worker@${cfg.user}.service" ];
   };
